@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sector money map</title>
+<meta name="claude:search" content="Interactive dashboard on who buys and sells Indian shares. It shows foreign investor (FII, FPI) and domestic institution (DII, mutual fund, insurer) money by sector from 2012 to December 2026, with a year player, a flow diagram like a Sankey, a sector heatmap, an ownership chart, the named mutual funds, foreign funds, insurers and companies in each sector with amounts, and a what-if tool for the next 12 months. Navy and white, with blue, teal and red.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
+<style>
+/* Colour jobs: --f foreign money and buying, --s selling, --d domestic and mutual funds, --i insurers and banks */
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#0F2140);--zone:light-dark(#F3F5F8,#15294A);--ink:light-dark(#0E1B2E,#EEF3FA);--muted:light-dark(#56637A,#A9B9D1);--line:light-dark(#D8DEE8,#2C4468);--f:light-dark(#257DE0,#338CED);--s:light-dark(#C23B39,#EB6263);--d:light-dark(#009A7E,#00A888);--i:light-dark(#E0601A,#E76624);--link:light-dark(#1D4F8C,#8FB8E6);
+--m3:light-dark(#C23B39,#EE7470);--m2:light-dark(#E08E8A,#A94D52);--m1:light-dark(#F5D6D4,#5B3242);--z:light-dark(#E9EDF3,#213656);--p1:light-dark(#CFE1F8,#1F4A7D);--p2:light-dark(#7FB1EE,#2F78C8);--p3:light-dark(#1B64BE,#62ABF7);--on:light-dark(#FFFFFF,#0B1B33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.night{color-scheme:dark;--bg:#0B1B33;--zone:#132A4A;--ink:#EEF3FA;--muted:#A9B9D1;--line:#2A426A;--f:#338CED;--s:#EB6263;--d:#00A888;--i:#E76624;--link:#8FB8E6;background:var(--bg);color:var(--ink)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:4px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.08;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.05rem,5.2vw,3.2rem)}h2{font-size:clamp(1.7rem,3.8vw,2.45rem)}
+h3{font-size:1.08rem;font-weight:600;line-height:1.35;margin:36px 0 4px;text-wrap:balance}
+p{max-width:66ch;margin:.65em 0;text-wrap:pretty}
+a{color:var(--link)}svg{display:block;width:100%;overflow:visible}svg text{fill:var(--ink);font:400 13px "IBM Plex Sans",system-ui,sans-serif}
+svg .t{fill:var(--muted);font-size:12px}svg .b{font-weight:600}
+.big{font-size:1.32rem;margin-top:36px}
+.w{max-width:1120px;margin-inline:auto;padding:42px 16px}
+.small{font-size:14px;color:var(--muted);line-height:1.5}
+.n{font-variant-numeric:tabular-nums}
+button,input,summary{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--link);outline-offset:2px;border-radius:4px}
+.why{all:unset;cursor:pointer;font:inherit;color:inherit;text-decoration:underline dotted var(--link);text-decoration-thickness:2px;text-underline-offset:.16em}
+.why:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+.scroll{overflow-x:auto}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--muted);margin:0;align-items:center}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.key i.o{background:none;border:2.5px solid var(--c);border-radius:50%}.key i.r{border-radius:50%}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.seg button,.go{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:none;font-weight:500;line-height:1.25;transition:background .15s,border-color .15s}
+.seg button:hover,.go:hover{border-color:var(--link)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details{margin-top:18px;border-top:1px solid var(--line)}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500;color:var(--link)}
+table{border-collapse:collapse;width:100%;font-size:14px}th{font-weight:500;text-align:left}td{text-align:right}
+.tb th,.tb td{padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.tb thead th{color:var(--muted);text-align:right}.tb thead th:first-child{text-align:left}
+.tb .name{position:sticky;left:0;background:var(--bg)}
+[popover]{color-scheme:inherit;position:fixed;inset:auto 0 20px;margin:0 auto;width:min(460px,calc(100vw - 24px));max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:18px 20px;box-shadow:0 18px 50px rgb(5 15 32/.35);font-size:15px;line-height:1.5}
+[popover] b{display:block;margin-bottom:4px}[popover] p{margin:.4em 0}[popover]::backdrop{background:rgb(5 15 32/.35)}
+#tip{position:fixed;z-index:9;pointer-events:none;max-width:250px;padding:8px 11px;border-radius:9px;background:#EEF3FA;color:#0E1B2E;font-size:13.5px;line-height:1.4;box-shadow:0 8px 24px rgb(5 15 32/.35);opacity:0}
+#tip b{display:block}
+
+/* opening */
+.top .w{padding-top:26px;padding-bottom:30px}.top .date{font-size:14px;color:var(--muted);margin:0 0 20px}
+.top p.lead{font-size:1.06rem;color:#C9D6E9;margin-top:16px}
+.hero{display:grid;gap:18px 56px;margin-top:22px;align-items:center}.top h2.cap{font:600 15px/1.35 "IBM Plex Sans",sans-serif;letter-spacing:0;margin-bottom:2px}
+.facts{display:grid;gap:14px;margin:0}.facts div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center;border-top:1px solid var(--line);padding-top:12px}.facts dt{order:2;font-size:15px;line-height:1.4;color:#C9D6E9}
+.facts dd{margin:0;font:600 1.95rem/1 Newsreader,Georgia,serif;letter-spacing:-.01em;white-space:nowrap}.facts dd small{display:block;font:500 13.5px/1.3 "IBM Plex Sans",sans-serif;letter-spacing:0;margin-top:5px;color:var(--muted)}
+nav{border-bottom:1px solid var(--line);background:var(--bg)}nav .in{max-width:1120px;margin:auto;padding-inline:8px;display:flex}
+nav a{flex:none;display:flex;align-items:center;min-height:46px;padding:0 8px;text-decoration:none;font-size:15px;font-weight:500}nav a:hover{text-decoration:underline}
+
+/* flow */
+.eras{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0 14px}
+.eras button{display:flex;flex-direction:column;text-align:left;padding:10px 9px;border:1px solid var(--line);border-radius:12px;background:var(--zone);line-height:1.35;transition:border-color .15s,background .15s}
+.eras button:hover{border-color:var(--link)}.eras b{display:block;font-size:14.5px;letter-spacing:-.01em}.eras span{display:block;font-size:13px;color:var(--muted)}.eras em{font-style:normal;display:block;font-size:13px;margin-top:3px}
+.eras em::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:var(--c)}
+.eras button[aria-pressed=true]{background:#EEF3FA;color:#0B1B33;border-color:#EEF3FA}.eras button[aria-pressed=true] span{color:#44536B}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.btn{display:flex;gap:6px}
+#back,#fwd{width:44px;padding:0;font-size:24px;line-height:1}#play{display:flex;align-items:center;justify-content:center;gap:9px;min-width:44px;padding:8px 14px;background:#EEF3FA;color:#0B1B33;border-color:#EEF3FA}#play svg{width:14px;height:14px}#play path{fill:currentColor}
+#years{height:140px;cursor:pointer;touch-action:pan-y}
+input[type=range]{appearance:none;-webkit-appearance:none;background:none;width:100%;height:44px;margin:0;cursor:pointer}
+input::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:var(--line)}input::-moz-range-track{height:5px;border-radius:3px;background:var(--line)}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9.5px;border-radius:50%;background:var(--ink);border:0}input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--ink);border:0}
+.stage{display:grid;gap:8px 36px;margin-top:8px;scroll-margin-top:10px}
+.stage h3{font:600 1.95rem/1 Newsreader,Georgia,serif;margin:0;white-space:nowrap}
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 10px}.tot div{border-left:4px solid var(--c);padding-left:10px}.tot dt{font-size:14px;color:var(--muted)}.tot dd{margin:0;font-weight:600;font-size:1.06rem;line-height:1.3}
+#story{min-height:6.4em;margin-top:0}#flow,#next{margin-inline:-10px;width:calc(100% + 20px)}
+#flow .rb{opacity:.72}#flow .rb:hover{opacity:.95}#flow .rb.x{opacity:.4}
+.dots path{fill:none;stroke:#fff;stroke-linecap:round;stroke-dasharray:.1 13;opacity:0;transition:opacity .5s;pointer-events:none}
+.run .dots path{opacity:.75;animation:go 1.5s linear infinite}@keyframes go{to{stroke-dashoffset:-26}}
+#flow .v,#next .v{font-weight:500;font-variant-numeric:tabular-nums}#flow .n,#next .n{fill:var(--muted)}
+
+/* then and now */
+.pb{margin-top:12px}.pb .r{display:grid;grid-template-columns:minmax(0,122px) minmax(0,1fr) 84px;gap:10px;align-items:center;min-height:32px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.15}
+.pb .r>div{display:grid;gap:2px}.pb i{height:8px;border-radius:0 3px 3px 0;background:var(--c)}.pb i:first-child{opacity:.42}
+.pb .r>span:last-child{text-align:right;font-size:14px;color:var(--muted)}.pb .r b{color:var(--ink);font-weight:600}
+
+/* heatmap */
+.heat{border-collapse:separate;border-spacing:2px;table-layout:fixed;font-size:13px}
+.heat col:first-child{width:112px}.heat .yy{display:none}.heat thead th{color:var(--muted);font-weight:400;text-align:center;font-size:12px;padding:0}
+.heat th button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;width:100%;min-height:30px;font-size:13px;font-weight:400;line-height:1.15;padding:0 5px;border-radius:6px}
+.heat th button:hover{text-decoration:underline}.heat th button:focus-visible{outline:3px solid var(--link)}
+.heat tr[data-on="1"] th button{font-weight:500;background:var(--ink);color:var(--bg)}
+.heat td{background:var(--c);height:30px;border-radius:3px;padding:0;text-align:center;font-size:0;cursor:pointer;font-variant-numeric:tabular-nums}
+.heat td.k{color:var(--on)}.heat td.no{background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.ramp{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);flex-wrap:wrap;margin-top:8px}.ramp span{display:flex;gap:2px}.ramp i{width:20px;height:12px;border-radius:2px;background:var(--c)}
+.sec{background:var(--zone);border-radius:14px;padding:18px 16px;margin-top:18px}.sec h3{margin-top:0;font-size:1.2rem}
+.sec dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 20px;margin:12px 0 16px}.sec dt{font-size:13.5px;color:var(--muted);line-height:1.35}.sec dd{margin:0;font-weight:600}
+.to{display:inline-flex;align-items:center;margin-top:14px;text-decoration:none;color:var(--ink)}.sec dd small{display:block;font-weight:400;font-size:13.5px;color:var(--muted);line-height:1.35}
+
+/* holders */
+.find{position:relative;max-width:460px;margin-top:20px}.find label{font-weight:500;font-size:15px}.find input{display:block;width:100%;min-height:46px;margin-top:6px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}.find input::placeholder{color:var(--muted)}
+#hits{position:absolute;z-index:6;left:0;right:0;top:100%;margin-top:6px;max-height:380px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg);box-shadow:0 14px 40px rgb(5 15 32/.28);padding:6px}#hits p{margin:8px 10px;font-size:15px}
+#hits button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:4px 10px;border-radius:8px;line-height:1.25}#hits button:hover,#hits button:focus-visible{background:var(--zone)}#hits span{color:var(--muted);font-size:13.5px;text-align:right}
+.mix{margin-top:10px}.mix button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,118px) minmax(0,1fr) 40px;gap:10px;align-items:center;width:100%;min-height:40px;padding:0 8px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.15}
+.mix .s{display:flex;gap:2px;height:16px}.mix .s i{background:var(--c);border-radius:2px}.mix button>span:last-child{text-align:right;font-size:14.5px}
+.mix button:hover{background:var(--zone)}.mix button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-radius:8px;border-color:transparent;font-weight:500}.mix button:focus-visible{outline:3px solid var(--link);outline-offset:1px}
+.hold h3{font-size:1.32rem}.hold h3+p{margin-top:2px}.tri{display:grid;gap:30px 36px;margin-top:20px}.li h4,.card h4{margin:0;font-size:15px;font-weight:600;line-height:1.35}.li h4{display:flex;justify-content:space-between;gap:10px;border-top:3px solid var(--c);padding-top:9px}.li h4 span{white-space:nowrap}
+.cov{height:6px;border-radius:3px;background:var(--line);margin:9px 0 4px;overflow:hidden}.cov i{display:block;height:100%;background:var(--muted)}
+.li ol,.card ol{list-style:none;margin:8px 0 0;padding:0}.li li,.card li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:baseline;padding:6px 0 8px;font-size:15px;line-height:1.3;cursor:pointer}.li li i,.card li i{grid-column:1/-1;height:7px;border-radius:0 3px 3px 0;background:var(--c);margin-top:4px}
+i.p{background:repeating-linear-gradient(115deg,var(--c) 0 3px,transparent 3px 6px)!important}
+.nm{all:unset;cursor:pointer;text-decoration:underline;text-decoration-color:var(--muted);text-decoration-thickness:1px;text-underline-offset:.22em;overflow-wrap:anywhere}.nm:hover{text-decoration-color:currentColor;text-decoration-thickness:2px}.nm:focus-visible{outline:3px solid var(--link);outline-offset:2px;border-radius:3px}
+.seg.sm{margin:10px 0 2px}.seg.sm button{padding:6px 13px;font-size:14px;min-height:40px}.more{margin-top:8px;font-size:14.5px;min-height:42px;padding:6px 14px}
+.co{table-layout:fixed;margin-top:8px;font-size:13.5px}.co th:first-child{width:37%;padding-left:0;white-space:normal;line-height:1.3}.co .nm{overflow-wrap:break-word;hyphens:auto}.co td,.co thead th{white-space:normal;padding-inline:4px;line-height:1.3}.co td:last-child,.co th:last-child{padding-right:0}
+#card{width:min(560px,calc(100vw - 20px));max-height:min(80vh,820px);padding:0 20px 20px}.card .top2{position:sticky;top:0;background:var(--bg);padding:12px 0 8px;display:flex;align-items:center;gap:10px;z-index:1;border-bottom:1px solid var(--line)}.card .top2 b{flex:1;margin:0;font:600 1.45rem/1.15 Newsreader,Georgia,serif}.card .top2 button{all:unset;cursor:pointer;box-sizing:border-box;min-width:44px;min-height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;font-size:20px;flex:none}.card .top2 button:focus-visible{outline:3px solid var(--link)}
+.card h4{margin-top:20px}.card .bs{display:grid;grid-template-columns:minmax(0,118px) minmax(0,1fr) 38px 74px;gap:8px;align-items:center;min-height:30px;font-size:14.5px;line-height:1.2;border-bottom:1px solid var(--line)}.card .bs>span:nth-child(n+3){text-align:right}.card .bs div{position:relative;height:9px}.card .bs i{position:absolute;inset:0 auto 0 0;background:var(--c);border-radius:0 3px 3px 0}.card .bs u{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
+.card li small{color:var(--muted);font-size:13.5px;margin-left:8px}.card li::marker{content:""}.dot{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--c);margin-right:8px}
+.pb.one .r{grid-template-columns:minmax(0,140px) minmax(0,1fr) 92px}.pb.one i{opacity:1!important;height:10px}
+
+/* sip */
+.sip{display:flex;align-items:flex-end;gap:5px;height:190px;margin-top:12px}.sip div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:12.5px}.sip i{display:block;background:var(--d);border-radius:4px 4px 0 0;margin:3px 0 5px}.sip span{color:var(--muted)}
+.duo{display:grid;gap:8px 48px}.duo>div>h3:first-child{margin-top:12px}
+
+/* now */
+.nw{margin-top:14px;font-size:14px}.nw .r{display:grid;grid-template-columns:minmax(0,104px) minmax(0,1.15fr) minmax(0,1fr);gap:10px;align-items:center;min-height:34px;border-bottom:1px solid var(--line)}
+.nw .h{color:var(--muted);align-items:end;padding-bottom:6px;line-height:1.3}.nw .c{display:grid;grid-template-columns:56px minmax(0,1fr);gap:6px;align-items:center}.nw .c span{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+.bx{position:relative;height:14px}.bx::before{content:"";position:absolute;left:var(--o);top:-9px;bottom:-9px;width:1px;background:var(--line)}.bx i{position:absolute;top:0;bottom:0;background:var(--c);border-radius:2px}
+.sorts{display:grid;gap:12px 28px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-top:20px;padding:0;list-style:none}.sorts b{display:block}.sorts li{line-height:1.45;border-top:3px solid var(--line);padding-top:8px}
+
+/* next */
+.odds{display:grid;gap:22px 48px;margin-top:14px}.odds h4{margin:0 0 6px;font-size:15px;font-weight:600;line-height:1.35}
+.odds .r{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center;min-height:38px;font-size:14px;line-height:1.25}.odds .q{display:flex;align-items:center;gap:8px;font-weight:600}.odds .q i{height:18px;border-radius:0 4px 4px 0;background:var(--c)}
+.rank h4{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;margin:20px 0 2px;font-size:15px;font-weight:600;border-bottom:2px solid var(--line);padding-bottom:6px}.rank h4 span{color:var(--muted);font-weight:400}
+.rank .r{display:grid;grid-template-columns:minmax(0,116px) minmax(0,1fr) 50px;gap:10px;align-items:center;min-height:34px;font-size:15px}.rank .r>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.set{display:grid;gap:4px 40px;margin-top:8px}.set label{display:flex;justify-content:space-between;gap:12px;font-weight:500}
+#say{min-height:3.2em}
+.sig td,.sig th{padding:7px 0 7px 6px;white-space:nowrap;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.3}.sig thead th{color:var(--muted);font-size:13px;text-align:right}.sig thead th:first-child{text-align:left}.sig small{display:inline-block;color:var(--muted);font-size:13px;margin-left:5px;min-width:28px;text-align:left}.sig th:first-child{padding-left:0}
+.even th,.even td{white-space:normal;padding:7px 4px}.even th:first-child{padding-left:0;width:36%}
+.dates{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:14px 40px}.dates b{display:block}.dates li{max-width:60ch}
+.src li{margin:.35em 0;max-width:80ch}.src{padding-left:20px}
+@media(min-width:640px){.mix button{grid-template-columns:150px 1fr 46px}.pb.one .r{grid-template-columns:190px 1fr 96px}.hold{padding:24px 26px}.co{font-size:14px}.co th:first-child{width:44%}.odds,.set,.dates{grid-template-columns:1fr 1fr}.eras button{padding:12px 16px}.eras b{font-size:16px}#flow,#next{margin-inline:0;width:100%}.w{padding-inline:28px}nav .in{padding-inline:18px}#story{min-height:0}.sip div{font-size:13.5px}.nw .r{grid-template-columns:150px 1fr 1fr;gap:20px}.nw .c{grid-template-columns:66px 1fr}.pb .r{grid-template-columns:150px 1fr 90px}.rank .r{grid-template-columns:170px 1fr 60px}}
+@media(min-width:760px){.heat col:first-child{width:150px}.heat td{font-size:12px;height:32px}.heat .yy{display:inline}.heat th button{font-size:14px}}
+@media(max-width:400px){#play span{display:none}}
+@media(max-width:350px){.sig,.pb .r{font-size:12.5px}.sig small{min-width:0;margin-left:3px;font-size:12px}}
+@media(min-width:900px){html{scroll-padding-top:64px}nav{position:sticky;top:0;z-index:5}.duo{grid-template-columns:1fr 1fr}.duo>div>h3:first-child{margin-top:0}.hero{grid-template-columns:1.5fr 1fr}.pb.two,.mix{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(7,auto);grid-auto-flow:column;column-gap:56px}.tri{grid-template-columns:repeat(3,minmax(0,1fr))}.mix{column-gap:40px}.stage{grid-template-columns:320px minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start;}.stage .hdr{padding-top:30px}.row{flex-direction:column;align-items:flex-start;gap:14px}#flow{grid-area:1/2/3/3}#years{height:170px}.w{padding-block:64px}.top .w{padding-top:34px;padding-bottom:44px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<meta name="robots" content="noindex"></head>
+<body>
+
+<header class="night top"><div class="w">
+<p class="date">Sector money map. Data to 15 December 2026. Sister page: <a href="../funds/index.html" style="color:#8FB8E6">Mutual fund tracker</a>.</p>
+<h1>Indian institutions now own more of the market than foreign investors do</h1>
+<p class="lead">In 2014 foreign investors (FIIs) held more than twice as much as domestic institutions (DIIs: mutual funds, insurers and banks). This page follows both through every sector since 2012, names the funds behind the money, and shows what past habits suggest for the next few months.</p>
+<div class="hero"><div>
+<h2 class="cap">Share of all NSE-listed shares by value, %</h2>
+<svg id="own" role="img" aria-label="Line chart of ownership, March 2001 to September 2026. Foreign investors: 8.7% in 2001, 22.1% in 2014, 14.7% in September 2026. Domestic institutions: 12.9%, 10.2%, 19.6%. Mutual funds alone: 5.8%, 3.4%, 11.8%."></svg>
+<p class="small">March of each year, then September 2026. The dashed line is mutual funds, which are part of domestic. <button class="why" popovertarget="n-own">Source</button></p></div>
+<dl class="facts">
+<div><dt>taken out by foreign investors since January 2022</dt><dd><button class="why" popovertarget="n-net">₹2.33</button> <small>lakh crore</small></dd></div>
+<div><dt>put in by domestic institutions over the same time</dt><dd><button class="why" popovertarget="n-net">₹24.5</button> <small>lakh crore</small></dd></div>
+<div><dt>came back from abroad in November 2026, the largest month in this record</dt><dd><button class="why" popovertarget="n-nov">₹1.56</button> <small>lakh crore</small></dd></div>
+</dl></div>
+</div></header>
+
+<nav class="night" aria-label="Sections"><div class="in scroll"><a href="#flow-years">Flow</a><a href="#foreign">FIIs</a><a href="#domestic">DIIs</a><a href="#holders">Holders</a><a href="#now">Now</a><a href="#ahead">Next</a><a href="#trust">Sources</a></div></nav>
+
+<main>
+<section class="night" id="flow-years"><div class="w">
+<h2>Three periods, three different markets</h2>
+<p>Pick a period, tap a year, or press play to run them all. Sectors foreign investors sold are on the left, sectors they bought are on the right, and the ribbons are as thick as the money.</p>
+<p class="key"><span>Net buying, ₹ lakh crore</span><span><i style="--c:var(--f)"></i>Foreign</span><span><i style="--c:var(--d)"></i>Domestic</span></p>
+<div class="eras" id="eras" role="group" aria-label="Period"></div>
+<svg id="years" role="img" aria-label="Bars of yearly net buying by foreign investors and domestic institutions, 2012 to 2026"></svg>
+<input type="range" id="yr" min="2012" max="2026" step="1" value="2026" aria-label="Year">
+<div class="stage" id="stage"><div class="hdr">
+<div class="row"><h3 id="scope"></h3><div class="btn"><button class="go" id="back" aria-label="Step back">‹</button><button class="go" id="play" aria-label="Play 2012 to 2026"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1l11 6-11 6z"/></svg><span>Play</span></button><button class="go" id="fwd" aria-label="Step forward">›</button></div></div>
+<dl class="tot" id="tot"></dl>
+<p class="key"><span><i style="--c:var(--s)"></i>Sold</span><span><i style="--c:var(--f)"></i>Bought</span><span><i style="--c:#7F93B2"></i>Crossing India's border</span></p>
+</div>
+<svg id="flow" role="img" aria-label="Flow diagram of foreign money by sector for the chosen period. The same figures are in the first table under Sources."></svg>
+<p id="story" aria-live="polite"></p></div>
+<p class="small">Sector figures in ₹ crore. Every year is drawn to one scale and the three periods to another. "New and unsorted" holds newly listed companies before NSDL gives them a sector and, from July 2014 to March 2018, <button class="why" popovertarget="n-uns">several large banks</button>, so foreign buying of financials is understated in those years. There is no official figure for what domestic institutions buy by sector, so only their total is shown here.</p>
+</div></section>
+
+<section id="foreign"><div class="w">
+<h2>Foreign investors halved IT and tripled consumer services</h2>
+<p>Where their money sat before 2015, and where it sits now, as a share of everything they held in Indian shares. Financials stayed the anchor throughout.</p>
+<p class="key"><span><i style="--c:var(--f);opacity:.42"></i>June 2014</span><span><i style="--c:var(--f)"></i>15 December 2026</span></p>
+<div class="pb two" id="dbf"></div>
+<p class="small">June 2014 is the last clean date before 2015, because NSDL's files misplaced several large banks from July 2014. A share moves when they buy or sell and also when prices move.</p>
+<h3 class="big">Every year, every sector</h3>
+<p>Staples were sold in 11 of 15 years and IT in 9; consumer services in only 3. Tap a sector for its full history.</p>
+<div class="seg" id="unit" role="group" aria-label="Unit"><button data-u="c">₹ crore</button><button data-u="p">% of what they held</button></div>
+<table class="heat" id="heat"></table>
+<div class="ramp" id="ramp"></div>
+<div class="sec" id="sec"></div>
+</div></section>
+
+<section id="domestic" style="background:var(--zone)"><div class="w" style="--bg:var(--zone)">
+<h2>Mutual funds, fed by SIPs, did most of the catching up</h2>
+<div class="duo"><div>
+<p>They went from 3.4% of the market in March 2014 to 11.8% in September 2026. That is 8.4 of the 9.4 points domestic institutions gained. Households' fixed monthly payments into funds are eight times what they were ten years ago.</p>
+<h3>SIP money each month, ₹ thousand crore</h3>
+<div class="sip" id="sip"></div>
+<p class="small">December of each year, October for 2026.</p>
+<h3>Before 2015</h3>
+<p>Mutual funds were small. In June 2014 they held about ₹2.55 lakh crore of shares against ₹17.15 lakh crore for foreign investors. Banks were the favourite then too, at <button class="why" popovertarget="n-mf14">21.5%</button> of the money.</p>
+<table class="tb even"><thead><tr><th>Share of what they held, %</th><th>June 2014</th><th>Feb 2017</th><th>Dec 2019</th><th>Mar 2026</th></tr></thead><tbody class="n"><tr><th>Financials</th><td>26.9</td><td>28.1</td><td>35.5</td><td>30.9</td></tr><tr><th>IT</th><td>10.4</td><td>8.0</td><td>7.9</td><td>7.5</td></tr><tr><th>Healthcare</th><td>6.6</td><td>7.2</td><td>5.5</td><td>8.0</td></tr></tbody></table>
+<p class="small">2014 and 2017 are SEBI figures for banks plus finance companies, software, and pharma. The later two are NSE's broader sectors, so read the direction and not the decimals.</p>
+</div><div>
+<h3>What they hold: less in staples and energy, more in healthcare and industry</h3>
+<p>Nobody publishes what domestic institutions buy in each sector. NSE does publish what they hold, so this compares two dates.</p>
+<div class="seg" id="who" role="group" aria-label="Holder"><button data-w="mf">Mutual funds</button><button data-w="ins">Insurers and banks</button></div>
+<p class="key" id="dkey"></p>
+<div class="pb" id="dbd"></div>
+<p class="small">Discretionary covers autos, retail, hotels and durables; industrials covers capital goods, construction and transport; materials covers metals, cement and chemicals; energy is oil, gas and coal.</p>
+</div></div>
+</div></section>
+
+<section id="holders"><div class="w">
+<h2>Who holds each sector, by name</h2>
+<p>LIC is the largest named holder, at ₹14.4 lakh crore, then SBI Mutual Fund at ₹8.6 lakh crore. Vanguard leads the foreign names, with ₹5.5 lakh crore spread over 589 companies. Every name below opens to show its sectors and companies. For how each fund has performed, see the <a href="../funds/index.html">Mutual fund tracker</a>.</p>
+<div class="find"><label for="q">Find a company, fund or investor</label><input id="q" type="search" autocomplete="off" placeholder="HDFC Bank, Vanguard, Parag Parikh"><div id="hits" hidden></div></div>
+<p class="key" style="margin-top:22px"><span><i style="--c:var(--f)"></i>Foreign investors</span><span><i style="--c:var(--d)"></i>Mutual funds</span><span><i style="--c:var(--i)"></i>Insurers and pension funds</span></p>
+<div class="mix" id="mix"></div>
+<p class="small">Split of the money these three groups hold, and their total in ₹ lakh crore at 30 September 2026 prices. Tap a sector. Filings come once a quarter, so November's foreign buying is not in these names yet. <button class="why" popovertarget="n-how">How this is built</button></p>
+<div class="sec hold" id="hold" style="--bg:var(--zone)"><p>Loading the names.</p></div>
+<h3 class="big">Where the foreign money comes from</h3>
+<p>Foreign investors held ₹73.9 lakh crore of Indian shares at the end of November 2026. The United States accounts for 45% of it. Luxembourg, Ireland and Mauritius are mostly places where funds are registered, so the savers behind them are often elsewhere.</p>
+<div class="duo"><div><h3>Country where the investor is registered, ₹ lakh crore</h3><div class="pb one" id="ctry"></div></div><div><h3>Kind of investor, ₹ lakh crore</h3><div class="pb one" id="kind"></div></div></div>
+</div></section>
+
+<section id="now" style="background:var(--zone)"><div class="w" style="--bg:var(--zone)">
+<h2>In November the two sides swapped again</h2>
+<p>Foreign investors bought a record ₹1,56,489 crore and domestic institutions sold about ₹61,800 crore. By sector, foreign investors bought 12 of 14 groups while mutual funds were sellers in 9.</p>
+<div class="nw" id="nw"></div>
+<p class="small">November 2026, net, ₹ crore. The two columns use different scales. Mutual fund figures cover active equity schemes at 46 fund houses, estimated by one data site from monthly portfolios. <button class="why" popovertarget="n-mf">A second site</button> that counts all schemes shows small buying in metals and healthcare.</p>
+<ul class="sorts"><li><b>Both buying</b>Oil and gas, staples and real estate. Consumer services too, though funds were flat.</li><li><b>Foreign in, funds out</b>Financials, telecom, autos, IT, healthcare, transport, power and cement.</li><li><b>Funds in, foreign out</b>Capital goods.</li><li><b>Gone dry</b>Metals. Both sold.</li></ul>
+<h3>Since then</h3>
+<p>Foreign buying slowed to ₹22,001 crore in the first half of December. Financials took ₹24,332 crore, more than the whole, and power lost ₹18,418 crore. About <button class="why" popovertarget="n-gqg">₹10,153 crore</button> of that was one seller leaving Adani Power on 8 December.</p>
+</div></section>
+
+<section class="night" id="ahead"><div class="w">
+<h2>Where the money may go next</h2>
+<p>Foreign flows have one habit that this data can measure. What foreign investors have just bought, they tend to keep buying over the next three months. Prices do not follow the same rule.</p>
+<div class="odds" id="odds"></div>
+<p class="small">All three-month stretches since 2012, 14 sectors. <button class="why" popovertarget="n-odds">How this was tested</button></p>
+
+<div class="duo"><div>
+<h3 class="big">Today's order</h3>
+<p>Net foreign buying from 16 September to 15 December, as a share of what they held in each sector.</p>
+<div class="rank" id="rank"></div>
+<p>If the habit holds, about three of the top five will still show net buying by 15 March 2027, against about two of the bottom five. That is the result to check this page against. Without the Adani Power sale, power would be at −3.8% and still in the bottom five.</p>
+</div><div>
+<h3 class="big">What else to weigh</h3>
+<p>Metals and oil and gas had the fastest profit growth and low P/Es against their last two years, yet foreign investors are selling both. A low P/E can also mean the market expects those profits to fall. Healthcare is the reverse: its foreign weight and its P/E are both at their highs.</p>
+<table class="sig" id="sig"></table>
+<p class="small">Weight is the share of foreign holdings. "Low" and "high" mark the bottom and top fifth of a range, since March 2018 for weight and since October 2024 for P/E. Profit is growth in July to September 2026 against a year earlier, Nifty 500 companies. P/E is NSE's sector index on 24 December 2026, with the durables index standing in for consumer services; capital goods, cement, telecom and power have too short a record to place. None of these has been tested here as a guide to flows.</p>
+</div></div>
+
+<h3 class="big">How much would reach each sector</h3>
+<p>Set what each side puts in over the next 12 months. This is a what-if and not a forecast. Foreign money is split the way it has moved since May 2022, when <button class="why" popovertarget="n-split">₹40 of every ₹100</button> went through financials. Domestic money is split like the shares mutual funds and insurers held in March 2026.</p>
+<div class="seg" id="pre" role="group" aria-label="Scenario"><button data-f="1.71" data-d="6.76">Foreign money returns</button><button data-f="-1.17" data-d="6.76">2026 again</button><button data-f="-1.66" data-d="1.82">Both cool off</button></div>
+<div class="set"><div><label for="sf"><span>Foreign investors</span><output id="of" for="sf"></output></label><input type="range" id="sf" min="-3" max="3" step="0.01"></div><div><label for="sd"><span>Domestic institutions</span><output id="od" for="sd"></output></label><input type="range" id="sd" min="-1" max="9" step="0.01"></div></div>
+<p id="say" aria-live="polite"></p>
+<svg id="next" role="img" aria-label="Flow diagram splitting the chosen foreign and domestic money across 11 sectors"></svg>
+<p class="small">₹ lakh crore over 12 months. Red ribbons are money leaving a sector. "Foreign money returns" uses the foreign total for 2023 and the domestic total for 2026 so far; "Both cool off" uses 2025 for foreign and 2023 for domestic.</p>
+
+<h3 class="big">Dates that can change this</h3>
+<ul class="dates">
+<li><b>Early January</b>NSDL's file for 16 to 31 December. It shows whether foreign buying survived the year end.</li>
+<li><b>From the second week of January</b>October to December results. Metals, oil and gas and power have the most growth to defend.</li>
+<li><b>1 February, expected</b>Union Budget; the date is widely reported but not yet notified. The day itself says little: the Nifty 50 rose on <button class="why" popovertarget="n-bud">4 of the last 12</button> Budget days. Defence shares fell on 9 of 10, then averaged +37% over the next 12 months.</li>
+<li><b>Mid March</b>The three months end, and today's order can be marked right or wrong.</li>
+</ul>
+</div></section>
+
+<section id="trust"><div class="w">
+<h2>How far to trust this</h2>
+<ul class="src" style="padding-left:20px">
+<li><b>Foreign figures are solid.</b> They come from NSDL's own fortnightly files, January 2012 to 15 December 2026, and from 2013 the yearly sums match its published totals to within ₹1,417 crore. 2012 starts on 16 January and leaves out 16 to 31 March, where NSDL's file repeats the fortnight before, so about ₹3,800 crore of that year's buying is missing.</li>
+<li><b>Domestic figures are thinner.</b> Yearly totals are exchange data taken from news and data sites, and 2022 to 2025 are rounded. Sector detail is what they held on a few dates and one month of fund portfolios.</li>
+<li><b>Names are complete for some and partial for others.</b> A company's filing names every holder of 1% or more. Full portfolio files for 12 fund houses, 40 US funds and Norway's pension fund fill in the smaller stakes. Together the names cover 84% of mutual fund money, 75% of insurers' and pension funds' money and 30% of foreign money in these companies.</li>
+<li><b>The two totals are counted differently.</b> The foreign total includes new share issues. The domestic total is trades on the exchanges only.</li>
+<li><b>Sector lists changed in April 2022.</b> Autos and metals became larger, capital goods and transport smaller, so comparisons across that date are approximate.</li>
+<li><b>The habit can break.</b> It rests on 57 three-month stretches, and one large seller can swing a sector, as in power this month.</li>
+</ul>
+<p>This page describes past data. It is not a recommendation to buy or sell anything.</p>
+<details><summary>Foreign net buying by sector and year, in numbers</summary><div class="scroll" id="t-flow"></div></details>
+<details><summary>Ownership and yearly totals, in numbers</summary><div class="scroll" id="t-own"></div></details>
+<details><summary>How the 14 sector groups are made</summary><p class="small" id="grp"></p></details>
+<h3>Sources</h3>
+<ul class="src small">
+<li>Foreign flows and holdings by sector: <a href="https://www.fpi.nsdl.co.in/web/Reports/FPI_Fortnightly_Selection.aspx">NSDL, fortnightly sector-wise FPI investment</a></li>
+<li>Ownership shares and sector holdings: NSE India Ownership Tracker, <a href="https://nsearchives.nseindia.com/web/mediaattachment/2026-05/India_Ownership_Report_March_2026_20260522113611.pdf">March 2026</a> and <a href="https://nsearchives.nseindia.com/s3fs-public/inline-files/Indian%20ownership%20report_December%202019.pdf">December 2019</a>; September 2026 as reported by <a href="https://www.airnews.in/articles/116d8bb120-fpi-equity-ownership-hits-21-year-low-of-14-7-even-as-company-count-doubles">airnews.in</a></li>
+<li>Domestic yearly totals: <a href="https://www.quantsapp.com/fii-dii">Quantsapp</a> (2010 to 2021), <a href="https://fiianddiidata.com/fii-dii-data-history/">fiianddiidata.com</a> (2022 to 2025), <a href="https://www.someshrenganathan.com/2026/12/FII-and-DII.html">Somesh Renganathan</a> (2026, SIP for October 2026)</li>
+<li>SIP money: <a href="https://amfiindia.com/mutual-fund">AMFI</a>, <a href="https://www.newsonair.gov.in/sip-inflows-cross-rs-26000-crore-mark-for-1st-time-in-december-amfi">December 2024</a>, <a href="https://www.amfiindia.com/uploads/AMFI_Monthly_Note_Dec_2025_4fce34b885.pdf">December 2025</a></li>
+<li>Mutual funds in 2014 and 2017: <a href="https://www.business-standard.com/amp/article/markets/mfs-exposure-to-bank-stocks-hits-record-high-of-rs-55-000-cr-114071400418_1.html">Business Standard</a>, <a href="https://www.deccanchronicle.com/business/economy/240317/mfs-exposure-to-bank-stocks-hit-record-rs-12-lakh-crore-in-feb-end.html">Deccan Chronicle</a>, both from SEBI data</li>
+<li>Mutual funds in November 2026: <a href="https://fundtrackerindia.com/sectors">fundtrackerindia.com</a>, compared with <a href="https://amcs.fund/">amcs.fund</a></li>
+<li>Named holders and company list: <a href="https://www.nseindia.in/companies-listing/corporate-filings-shareholding-pattern">shareholding filings on NSE</a> for the September 2026 quarter, the Nifty Total Market company list and closing prices of 30 September 2026</li>
+<li>Fund schemes, portfolio files for 30 September 2026: <a href="https://www.sbimf.com/portfolios">SBI</a>, <a href="https://www.icicipruamc.com/media-center/downloads">ICICI Prudential</a>, <a href="https://www.hdfcfund.com/statutory-disclosure/portfolio/monthly-portfolio">HDFC</a>, <a href="https://mf.nipponindiaim.com/investor-service/downloads/factsheet-portfolio-and-other-disclosures">Nippon India</a>, <a href="https://www.utimf.com/downloads/consolidate-all-portfolio-disclosure">UTI</a>, <a href="https://www.axismf.com/statutory-disclosures">Axis</a>, <a href="https://mutualfund.adityabirlacapital.com/forms-and-downloads/portfolio">Aditya Birla Sun Life</a>, <a href="https://www.miraeassetmf.co.in/downloads/portfolio">Mirae Asset</a>, <a href="https://www.dspim.com/mandatory-disclosures/portfolio-disclosures">DSP</a>, <a href="https://www.motilaloswalmf.com/downloads/scheme-portfolio-details">Motilal Oswal</a>, <a href="https://amc.ppfas.com/downloads/portfolio-disclosure/">Parag Parikh</a>, <a href="https://www.tatamutualfund.com/schemes-related/portfolio">Tata</a></li>
+<li>Foreign funds: fund holdings filed with the US regulator (each fund's filing is linked from its investor's card above) and <a href="https://www.nbim.no/en/investments/all-investments/">Norway's pension fund</a> at 30 June 2026</li>
+<li>Foreign holdings <a href="https://www.fpi.nsdl.co.in/web/Reports/ReportDetail.aspx?RepID=14">by country</a> and <a href="https://www.fpi.nsdl.co.in/web/Reports/ReportDetail.aspx?RepID=18">by kind of investor</a>: NSDL, November 2026</li>
+<li>Adani Power sale: <a href="https://www.tradingview.com/news/cnbctv:ea5aef48d094b:0/">CNBC TV18</a></li>
+<li>Profit growth: <a href="https://www.devdiscourse.com/article/business/4011277-nifty-500-companies-post-rs-514-lakh-crore-profit-in-q2-fy27-strongest-earnings-growth-in-12-quarters-report">Motilal Oswal, reported by Devdiscourse</a>. P/E: NSE daily index file, 24 December 2026</li>
+<li>Budget days: <a href="https://mfanalyser.com/budget-2027/">MF Analyser</a>. Earlier research on foreign flows following past prices: <a href="https://www.icrier.org/pdf/wp109.pdf">ICRIER Working Paper 109</a></li>
+</ul>
+</div></section>
+</main>
+
+<div popover id="n-own"><b>Who owns the market</b><p>Each group's part of the market value of all NSE-listed companies. Domestic means mutual funds, insurers, banks and other domestic financial institutions together. Yearly figures are from NSE's own table; September 2026 is NSE's figure as reported in the press, which called the foreign share the lowest in 21 years.</p><p><a href="https://nsearchives.nseindia.com/web/mediaattachment/2026-05/India_Ownership_Report_March_2026_20260522113611.pdf">NSE tracker, March 2026</a>, <a href="https://www.airnews.in/articles/116d8bb120-fpi-equity-ownership-hits-21-year-low-of-14-7-even-as-company-count-doubles">September 2026, foreign</a>, <a href="https://www.someshrenganathan.com/2026/12/FII-and-DII.html">September 2026, domestic</a></p></div>
+<div popover id="n-net"><b>Since January 2022</b><p>Foreign, ₹ crore: −1,21,435 in 2022, +1,71,113 in 2023, +426 in 2024, −1,66,287 in 2025 and −1,16,657 in 2026 to 15 December. Total −2,32,840.</p><p>Domestic, ₹ crore: about 2,76,000, then 1,82,000, 5,26,000, 7,88,000 and 6,75,587 to 17 December 2026. Total about 24,47,600.</p><p><a href="https://www.fpi.nsdl.co.in/web/Reports/FPI_Fortnightly_Selection.aspx">NSDL files</a>, <a href="https://fiianddiidata.com/fii-dii-data-history/">domestic history</a></p></div>
+<div popover id="n-nov"><b>November 2026, ₹1,56,489 crore</b><p>Foreign net buying of Indian shares in the month, new issues included. The next largest month since 2012 is December 2023, at ₹66,134 crore. SEBI's bulletin linked the return to doubts about AI valuations abroad, better earnings and cheaper Indian prices.</p><p><a href="https://finbiznet.com/data/fii-flows-by-month">Monthly totals</a>, <a href="https://newsable.asianetnews.com/business/financial-services-leads-fpi-inflows-as-indian-markets-hit-new-highs-articleshow-cqh2k7f">SEBI bulletin, reported by Asianet Newsable</a></p></div>
+<div popover id="n-uns"><b>Why banks went missing</b><p>Axis Bank split its shares in July 2014 and ICICI Bank in December 2014, and SBI had proposed a split that September. Around those dates NSDL's Others line jumped by up to ₹83,000 crore and banks fell. In March 2018 Others dropped back to 1.5% of holdings and financials rose 48%. The link to the splits is worked out from this timing; NSDL has not explained it.</p></div>
+<div popover id="n-mf14"><b>Mutual funds, June 2014</b><p>Banks ₹54,746 crore of about ₹2.55 lakh crore in shares (21.5%), software ₹26,595 crore (10.4%), pharma ₹16,834 crore (6.6%), finance companies ₹13,736 crore (5.4%). SEBI data.</p><p><a href="https://www.business-standard.com/amp/article/markets/mfs-exposure-to-bank-stocks-hits-record-high-of-rs-55-000-cr-114071400418_1.html">Business Standard, July 2014</a></p></div>
+<div popover id="n-mf"><b>Two counts of mutual fund buying</b><p>fundtrackerindia.com covers active equity schemes only. amcs.fund covers all schemes and shows capital goods +3,580, consumer services +3,160, healthcare +2,400 and metals +706 (₹ crore). Both estimate from shares held at month end.</p><p><a href="https://fundtrackerindia.com/sectors">fundtrackerindia.com</a>, <a href="https://amcs.fund/">amcs.fund</a></p></div>
+<div popover id="n-gqg"><b>One sale on 8 December</b><p>GQG Partners, a US fund manager, sold 56 crore Adani Power shares, 2.91% of the company, for about ₹10,153 crore in a block deal.</p><p><a href="https://www.tradingview.com/news/cnbctv:ea5aef48d094b:0/">CNBC TV18, 8 December 2026</a></p></div>
+<div popover id="n-how"><b>How this is built</b><p>Shares held on 30 September 2026 times that day's closing price, for 744 of the 751 names in the Nifty Total Market index. MCX, Abbott India, Timex, three property trusts and a placeholder have no such filing on NSE and are left out.</p><p>Group totals, and every holder of 1% or more, come from each company's own filing. For 12 fund houses, every scheme comes from the house's portfolio file. For US funds and Norway's pension fund, stakes under 1% come from their full lists, dated 30 June to 31 October 2026.</p><p>Two checks: share counts in the fund files match the exchange filings, and the foreign total in each sector is 95% to 100% of NSDL's own figure. Arbitrage funds are counted too, though their shares are hedged with futures.</p></div>
+<div popover id="card" role="dialog" aria-label="Holdings"></div>
+<div popover id="n-odds"><b>How the habit was tested</b><p>Each quarter since 2012, the 14 sectors are ranked by foreign net buying over three months as a share of holdings. The next three months are then checked. Results are averaged over all six possible starting fortnights, about 57 quarters each.</p><p>Bought again: 65%, 51% and 42%. It held in 2012 to 2016, 2017 to 2021 and 2022 to 2026. Price gain is the sector's return on foreign holdings less the return on all of them. Since 2022 the top five did better, 1.6 points against 0.2, but a gap that size can be chance.</p></div>
+<div popover id="n-split"><b>How foreign money is split</b><p>For each sector, monthly foreign buying is compared with the monthly total from May 2022 to November 2026. Of each extra ₹100: financials 40, consumer services 9, autos 9, oil and gas 7, staples 6, healthcare 5, IT 5, capital goods 4, telecom and media 4, cement and chemicals 3, real estate 2, power 2, transport 2, metals 1.</p></div>
+<div popover id="n-bud"><b>Budget days</b><p>The Nifty 50 rose on 4 of 12 Budget days and was higher a year later in 10 of 11 cases. Nifty India Defence fell on 9 of 10 Budget days and averaged +37.37% over the next 12 months. MF Analyser's figures.</p><p><a href="https://mfanalyser.com/budget-2027/">MF Analyser</a></p></div>
+<div id="tip" role="status"></div>
+
+<script>
+{
+const D={
+  fpi:[133266,-2715,124534,112884,95639,17817,20568,51258,-32627,101126,170272,25761,-121435,171113,426,-166287,-116657],
+  dii:[-16282,29802,-53092,-62181,-28557,67587,35363,90738,109662,42257,-35663,94846,276000,182000,526000,788000,675587],
+  hold:{
+    2012:[30.57,6.89,3.1,3.71,6.03,1.51,3.81,1.55,5.2,3.37,3.23,7.71,10.48,10.81,2.03],
+    2013:[24.69,6.29,2.13,4.15,7.33,1.69,3.18,1.09,5.01,3.71,2.85,7.32,9.73,16.85,3.98],
+    2014:[19.89,6.38,2.42,3.79,7.51,2.25,2.3,0.84,5.92,3.52,2.99,5.74,8.02,14.01,14.42],
+    2015:[20.47,6.01,2.59,3.71,9.15,2.01,1.12,0.72,6.23,3.18,2.98,6.1,8.12,12.87,14.74],
+    2016:[21.1,6.35,1.71,2.92,6.86,1.62,2.01,0.67,6.7,3.75,3.62,7.38,7.76,11.24,16.33],
+    2017:[21.69,5.57,2.27,3.24,4.22,1.53,2.32,0.96,7.12,3.28,3.49,7.66,7.11,8.4,21.15],
+    2018:[35.98,4.4,4.48,2.88,4.85,1.81,2.14,0.82,6.57,3.16,3.59,8.32,7.83,11.86,1.3],
+    2019:[40.97,3.56,4.6,2.94,3.97,1.57,1.56,1.05,5.07,2.8,3.2,10.04,7.02,10.94,0.69],
+    2020:[37.35,4.17,5.72,2.57,5.25,1.53,1.5,0.93,4.79,2.18,3.08,9.89,6.83,13.38,0.83],
+    2021:[31.76,4.01,7.5,2.83,5.0,2.1,2.05,1.35,4.07,3.47,3.71,10.23,5.82,15.43,0.65],
+    2022:[32.95,4.21,6.18,3.04,4.81,1.63,3.57,1.18,5.35,4.32,3.81,11.44,6.8,10.45,0.27],
+    2023:[31.76,6.66,6.62,3.0,5.44,1.8,3.07,1.76,6.7,4.07,3.65,8.47,6.84,9.78,0.37],
+    2024:[28.79,7.39,8.3,4.01,7.13,2.01,2.74,2.39,7.09,3.73,3.29,6.6,5.74,10.24,0.54],
+    2025:[31.82,7.44,6.7,5.62,6.34,2.21,3.34,1.71,7.74,3.1,3.35,7.66,4.94,7.24,0.78],
+    2026:[32.45,7.93,7.62,5.38,8.34,2.7,3.4,1.77,7.61,2.95,3.06,6.03,3.97,6.23,0.58]},
+  flow:{
+    2012:[41783,8004,2241,1211,7397,1015,6042,28,5296,4009,4013,10181,10084,13488,9726],
+    2013:[17781,5542,3844,5691,10269,4028,2806,1422,4340,13748,4340,8598,-5629,18808,17292],
+    2014:[29509,1453,3127,11794,1768,-506,1836,736,9430,7174,-86,7586,-677,6992,15490],
+    2015:[4589,5228,1415,518,18573,1359,-6555,854,4710,-2820,-1873,9421,-3537,-8536,-5528],
+    2016:[2281,4734,467,-3348,-15382,-3554,3925,422,3559,2765,2826,9979,-5410,-5960,23264],
+    2017:[33212,-5012,2669,4515,-10898,-5522,2535,647,-513,2647,-2940,8015,-7900,-19596,49399],
+    2018:[-5280,-2614,-1891,-2202,3022,3656,-2682,-1336,-16230,2426,-6811,-10632,-6706,-3598,18254],
+    2019:[72533,1531,1529,5514,-3379,-2819,-2878,-504,-1063,6542,-4686,20513,-7457,-16340,32088],
+    2020:[53451,7716,16445,-5582,9394,-475,701,-625,6588,-3501,1567,6714,12926,1752,63199],
+    2021:[-17885,8999,40242,8458,-3710,-6611,-1827,4406,431,3896,725,4160,-5550,-24043,14067],
+    2022:[-61123,9116,-9805,2468,14181,717,3184,-2661,-386,2470,-4644,-22269,13823,-71374,4869],
+    2023:[47312,48263,20056,1206,12329,1914,-2772,2828,29389,2391,7572,-22813,2836,-7070,27671],
+    2024:[-58280,17944,24200,21603,28356,10611,-675,20270,-16696,-7127,-3561,-56340,-20191,14914,25401],
+    2025:[-14903,-9061,-39117,48523,-24967,7071,4661,-12635,-11898,-26667,-3499,8431,-36786,-74698,19256],
+    2026:[-16669,-747,25348,-14441,-2476,15699,6545,-6771,-30703,-24637,-10452,-40778,-31877,1259,14040]},
+  pct:{
+    2012:[15.1,10.6,7.8,3.1,14.5,5.7,13.2,0.2,10.9,10.2,13.7,12.4,13.0,11.0,70.2],
+    2013:[5.0,6.9,10.7,13.2,14.7,23.0,6.3,7.9,7.2,35.2,11.6,9.6,-4.6,15.0,73.3],
+    2014:[8.9,1.7,11.0,21.3,1.8,-2.2,4.3,5.1,14.1,14.5,-0.2,7.7,-0.5,3.1,29.1],
+    2015:[1.2,4.2,3.0,0.7,12.6,3.1,-14.6,5.2,4.1,-4.1,-3.2,8.4,-2.3,-3.1,-2.0],
+    2016:[0.6,4.0,0.9,-4.6,-8.5,-8.9,17.8,3.0,2.9,4.4,4.8,8.3,-3.4,-2.3,8.0],
+    2017:[7.7,-3.9,7.7,7.6,-7.8,-16.7,6.2,4.7,-0.4,3.5,-4.0,5.3,-5.0,-8.5,14.8],
+    2018:[-0.9,-1.7,-2.9,-2.4,2.5,8.4,-4.1,-4.9,-8.1,2.6,-6.9,-4.9,-3.3,-1.5,3.1],
+    2019:[7.4,1.3,1.3,7.0,-2.6,-5.7,-4.9,-2.3,-0.6,7.6,-4.8,9.0,-3.5,-5.1,90.2],
+    2020:[4.2,7.0,11.6,-6.2,7.7,-1.0,1.5,-1.9,4.2,-4.1,1.6,2.2,6.0,0.5,297.9],
+    2021:[-1.3,5.7,18.6,8.7,-1.9,-11.4,-3.2,12.5,0.2,4.7,0.6,1.1,-2.2,-4.8,44.7],
+    2022:[-4.0,4.7,-2.7,1.8,5.8,0.7,3.2,-4.1,-0.2,1.5,-2.6,-4.5,4.9,-9.5,15.3],
+    2023:[3.0,23.7,6.7,0.8,5.3,2.4,-1.6,5.0,11.4,1.1,4.1,-4.1,0.9,-1.4,215.2],
+    2024:[-3.0,4.4,6.0,11.7,8.5,9.6,-0.4,18.7,-4.1,-2.9,-1.6,-10.8,-4.8,2.5,111.6],
+    2025:[-0.7,-1.7,-6.6,17.0,-4.9,4.9,2.4,-7.4,-2.4,-10.0,-1.5,1.8,-9.0,-10.2,49.7],
+    2026:[-0.7,-0.1,5.1,-3.5,-0.5,9.6,2.6,-5.3,-5.3,-10.7,-4.2,-7.2,-8.7,0.2,24.1]},
+  r3:[91190,-12290,20568,15785,2662,4517,-12339,1129,4310,-19701,-2414,-7731,-134,29005,7344],
+  r3p:[4.5,-2.0,4.1,4.4,0.5,2.5,-4.3,1.0,0.8,-7.9,-1.1,-1.7,-0.0,7.6,10.9],
+  rank:[2,12,4,3,8,5,13,6,7,14,10,11,9,1,null],
+  rng:[[27.3,41.0,46],[3.1,9.5,90],[4.2,8.3,94],[2.3,5.9,90],[4.0,8.3,100],[1.3,2.9,96],[1.1,4.5,86],[0.8,2.4,77],[3.9,8.3,86],[2.0,5.5,28],[3.1,4.2,0],[6.0,14.0,0],[3.9,9.5,1],[4.9,15.4,9],[0.2,2.5,34]],
+  nov:[83318,-3129,15139,11213,4932,4352,-4179,1447,13774,1878,1105,4451,6452,9029,6707],
+  dec:[24332,-1738,8051,-565,3281,-2152,-1241,679,1709,-18418,-856,-3063,4117,6500,1364],
+  mf:[-937,1666,19,-5646,-2458,-1770,-1153,185,-3190,-1530,-488,3803,941,-2924,null],
+  split:[40.0,4.4,9.2,3.9,5.1,1.7,1.0,2.2,8.8,1.8,2.8,6.6,6.4,4.8,1.1],
+  prof:[20,27,null,null,13,null,76,null,34,46,43,61,2,10,null],
+  pe:[[16.6,37],[40.5,null],[57.1,6],[12.8,null],[51.6,99],[41.7,79],[13.5,0],[38.5,32],[30.5,71],[16.8,null],[30.5,null],[9.6,14],[33.4,14],[19.3,12],null],
+  gics:["Financials","Consumer discretionary","Industrials","Materials","Information technology","Health care","Energy","Consumer staples","Communication","Utilities","Real estate"],
+  alloc:{
+    "2019-12":{mf:[35.5,9.4,9.7,9.7,7.9,5.5,8.1,6.8,2.9,4.0,0.5],ins:[22.5,8.8,8.5,9.2,11.3,3.2,14.1,15.9,1.8,4.6,0.1]},
+    "2026-03":{mf:[30.9,13.8,11.5,8.5,7.5,8.0,5.8,5.2,4.0,3.9,1.0],ins:[24.0,9.4,11.2,9.3,10.5,5.6,11.9,9.9,3.6,4.4,0.3]}},
+  own:{y:[2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026],
+    f:[8.7,8.8,8.0,11.6,13.0,15.5,19.2,17.5,14.9,16.4,17.5,17.7,20.7,22.1,22.0,20.8,20.6,20.1,21.0,20.8,21.5,19.2,19.1,17.9,17.5,15.8],
+    d:[12.9,10.8,10.5,9.1,8.1,9.2,9.4,9.6,10.8,11.1,10.7,11.0,10.5,10.2,10.4,11.1,11.4,11.9,13.0,13.8,13.5,13.7,17.1,16.5,18.1,19.6],
+    m:[5.8,4.3,3.4,3.1,2.7,3.5,3.8,3.8,3.8,3.9,3.6,3.6,3.5,3.4,3.9,4.4,4.9,6.1,7.2,7.9,7.2,7.7,8.7,8.9,10.4,11.4],
+    last:[14.7,19.6,11.8]},
+  sip:[[2016,3973],[2017,6222],[2018,8022],[2019,8518],[2020,8418],[2021,11305],[2022,13573],[2023,17610],[2024,26459],[2025,31002],[2026,32160]]};
+// Order of the 15 groups in every data row
+const G=['Financials','Capital goods','Consumer services','Telecom, media','Healthcare','Transport','Metals','Real estate','Autos','Power','Cement, chemicals','Oil and gas','Staples','IT','New and unsorted'];
+const FULL=['Financials','Capital goods and construction','Consumer services, retail and durables','Telecom and media','Healthcare','Transport and other services','Metals and mining','Real estate','Autos and parts','Power and utilities','Cement and chemicals','Oil, gas and coal','Consumer staples','IT services','New and unsorted'];
+const MADE=['banks, other finance, insurance','capital goods, general industrials, construction','retailing, hotels and restaurants, consumer durables, textiles, other consumer services','telecom services and equipment, media','pharma, biotech, healthcare services and equipment','transport, commercial services, ports and other services','metals and mining','realty','automobiles and components','power, utilities','construction materials, chemicals, forest materials','oil and gas, coal','food, beverages, tobacco, household and personal products (FMCG)','software, services and hardware'];
+const Y=Array.from({length:15},(_,i)=>2012+i);
+const ERAS={'2012-2014':['2012 to 2014','Foreign money leads'],'2015-2021':['2015 to 2021','Both sides buy'],'2022-2026':['2022 to 2026','Domestic takes over']};
+const STORY={
+'2012-2014':'Foreign investors did the buying: ₹3.33 lakh crore, with a net amount going into every sector. Financials took over a quarter of it; IT and oil and gas came next. Domestic institutions were selling.',
+'2015-2021':'Both sides bought, in similar amounts. Foreign investors leaned on financials and consumer services and began to leave IT and staples. Domestic institutions bought in six of the seven years as SIPs grew.',
+'2022-2026':'Foreign investors took ₹2.33 lakh crore out, mostly from IT, oil and gas and financials, while still adding capital goods, telecom and transport. Domestic institutions put in about ten times as much.',
+2012:'Foreign investors bought all 14 sector groups, with ₹41,783 crore going into financials. Domestic institutions sold ₹53,092 crore into that buying.',
+2013:'A hint of tighter US money hit emerging markets in the middle of the year, yet foreign investors still added ₹1.13 lakh crore, led by IT and financials. Domestic institutions sold again.',
+2014:'Election year. Financials, telecom and autos drew the most foreign money. Domestic institutions sold ₹28,557 crore, their last year of selling until 2020.',
+2015:'Foreign buying fell to ₹17,817 crore as emerging markets sold off. Healthcare still drew ₹18,573 crore; IT and metals were sold. Domestic institutions became buyers.',
+2016:'Foreign investors turned on healthcare, selling ₹15,382 crore of the sector they had bought most a year earlier. Demonetisation in November pushed household savings towards funds.',
+2017:'Money went to banks and lenders and left IT, healthcare and staples. SIPs reached ₹6,222 crore a month by December, and domestic institutions bought ₹90,738 crore.',
+2018:'The first year of foreign selling since 2011. Autos and oil and gas were hit hardest, and the IL&FS default shook lenders. Domestic institutions bought over three times what foreign investors sold.',
+2019:'₹72,533 crore of the year\'s ₹1.01 lakh crore went into financials. A corporate tax cut came in September, and by December financials were 41% of everything foreign investors held in India.',
+2020:'Prices crashed in March. Foreign investors then bought ₹1.70 lakh crore over the year, the most until 2023. Domestic institutions sold ₹35,663 crore as savers pulled money out of funds.',
+2021:'Foreign investors took ₹41,928 crore out of IT and financials and put ₹40,242 crore into consumer services, most of it in companies classed as retailing.',
+2022:'US interest rates rose fast. IT and financials alone lost ₹1.32 lakh crore. Domestic institutions bought about ₹2.76 lakh crore, more than twice what foreign investors sold.',
+2023:'Foreign investors came back with ₹1.71 lakh crore. Capital goods and construction, the government spending theme, took ₹48,263 crore, just ahead of financials.',
+2024:'Close to zero on the surface. Underneath, foreign investors sold ₹1.21 lakh crore on the exchanges and put the same amount into new issues. In the December quarter domestic institutions passed them as owners.',
+2025:'The largest yearly exit in this record. IT alone lost ₹74,698 crore; telecom was the one big purchase. Domestic institutions put in about ₹7.88 lakh crore.',
+2026:'₹2.95 lakh crore left between January and October. Then November brought ₹1.56 lakh crore back. Consumer services and transport are ahead for the year; oil and gas, staples, autos and power are well behind.'};
+const PR={'Financials':0,'Discretionary':1,'Industrials':2,'Materials':3,'IT':4,'Healthcare':5,'Energy':6,'Staples':7,'Communication':8,'Utilities':9,'Real estate':10},GN=Object.keys(PR);
+const TO=[[0],[8,2],[1,5],[6,10],[13],[4],[11],[12],[3],[9],[7]]; // NSE's 11 sectors from the 14 groups
+
+const $=i=>document.getElementById(i),sum=a=>a.reduce((x,y)=>x+y,0),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const int=x=>Math.round(Math.abs(x)).toLocaleString('en-IN'),sg=x=>x<0?'−':'+';
+const rs=x=>Math.abs(x)>=1e5?`₹${(Math.abs(x)/1e5).toFixed(2)}\u00a0lakh\u00a0crore`:`₹${int(x)}\u00a0crore`;
+const pc=x=>`${sg(x)}${Math.abs(x).toFixed(1)}%`;
+const mk=(t,p,a={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);p?.append(e);return e};
+const set=(e,a)=>{for(const k in a)e.setAttribute(k,a[k])};
+const span=s=>ERAS[s]?s.split('-').map(Number):[+s,+s],inside=s=>Y.filter(y=>y>=span(s)[0]&&y<=span(s)[1]);
+const flowOf=s=>G.map((_,i)=>sum(inside(s).map(y=>D.flow[y][i])));
+const dii=y=>D.dii[y-2010],fii=y=>D.fpi[y-2010];
+let st={scope:'2022-2026',unit:'c',sec:13,who:'mf',f:1.71,d:6.76,hs:0,hm:'h'};
+
+// one tooltip for every chart
+const tip=$('tip');
+const say=(e,h)=>{tip.innerHTML=h;tip.style.opacity=1;const r=tip.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-r.width-8,e.clientX-r.width/2))+'px';tip.style.top=(e.clientY-r.height-16<8?e.clientY+20:e.clientY-r.height-16)+'px'};
+const hush=()=>tip.style.opacity=0;
+const hint=(el,f)=>{for(const n of['pointermove','pointerdown'])el.addEventListener(n,e=>{const h=f(e);h?say(e,h):hush()});el.addEventListener('pointerleave',e=>{if(e.pointerType!='touch')hush()})}; // a tap keeps the note open until the next tap or scroll
+addEventListener('scroll',hush,{passive:true});addEventListener('pointerdown',e=>{if(!e.target.closest('svg,table'))hush()});
+
+/* yearly bars, also the year picker */
+const V=$('years');let vg;
+function drawYears(){
+  const w=V.clientWidth,h=V.clientHeight||140,l=26,b=20,t=8,cw=(w-l)/15,y=v=>t+(8.2-v/1e5)/10.2*(h-t-b),[a,z]=span(st.scope),pad=Math.max(2.5,cw*.16),bw=(cw-pad*2-2)/2;vg={l,cw};
+  let s=`<rect x="${l+(a-2012)*cw}" y="0" width="${(z-a+1)*cw}" height="${h}" rx="6" fill="#fff" opacity=".12"/>`;
+  for(const v of[0,2,4,6,8])s+=`<line x1="${l}" x2="${w}" y1="${y(v*1e5)}" y2="${y(v*1e5)}" stroke="var(--line)" ${v?'':'stroke-width="1.5"'}/><text class="t" x="${l-7}" y="${y(v*1e5)+4}" text-anchor="end">${v}</text>`;
+  Y.forEach((q,i)=>{[fii(q),dii(q)].forEach((v,j)=>{const x=l+i*cw+pad+j*(bw+2),y0=y(0),y1=y(v);s+=`<rect x="${x}" y="${Math.min(y0,y1)}" width="${bw}" height="${Math.max(1,Math.abs(y1-y0))}" rx="1.5" fill="var(--${j?'d':'f'})"/>`});
+    const on=q>=a&&q<=z;s+=`<text class="${on?'b':'t'}" style="font-size:12px" x="${l+(i+.5)*cw}" y="${h-4}" text-anchor="middle">${cw<34?"'"+String(q).slice(2):q}</text>`});
+  set(V,{viewBox:`0 0 ${w} ${h}`});V.innerHTML=s}
+const yearAt=e=>Math.max(2012,Math.min(2026,2012+Math.floor((e.clientX-V.getBoundingClientRect().left-vg.l)/vg.cw)));
+hint(V,e=>{const y=yearAt(e);return`<b>${y}${y==2026?' to mid December':''}</b>Foreign ${sg(fii(y))}${rs(fii(y))}<br>Domestic ${sg(dii(y))}${rs(dii(y))}`});
+
+/* flow diagram */
+const F=$('flow'),KEYS=[...G.keys(),'x'],part={};
+F.innerHTML='<defs><linearGradient id="gL" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EB6263"/><stop offset="1" stop-color="#7F93B2"/></linearGradient><linearGradient id="gR" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7F93B2"/><stop offset="1" stop-color="#338CED"/></linearGradient></defs><g></g><g class="dots"></g><g></g>';
+{const[a,b,c]=F.querySelectorAll('g');for(const s of'LR')for(const k of KEYS){const e=part[s+k]={rb:mk('path',a,{class:'rb'+(k=='x'?' x':''),fill:k=='x'?'#9FB2CF':`url(#g${s})`}),dt:mk('path',b),nd:mk('rect',c,{width:5,rx:2,fill:k=='x'?'#9FB2CF':s=='L'?'var(--s)':'var(--f)'}),tx:mk('text',c)};e.tx.innerHTML='<tspan class="n"></tspan><tspan class="v"></tspan>';
+  hint(e.rb,()=>e.say)}
+part.pot=mk('rect',c,{width:12,rx:3,fill:'#EEF3FA'});part.cap=mk('text',c,{'text-anchor':'middle',class:'b'});part.cap.textContent='Foreign investors';part.sub=mk('text',c,{'text-anchor':'middle',class:'t'})}
+const sides=s=>{const v=flowOf(s),t=sum(v),L=[],R=[];v.forEach((x,i)=>x<0?L.push([i,-x]):x>0&&R.push([i,x]));for(const l of[L,R])l.sort((a,b)=>b[1]-a[1]);(t>0?L:R).push(['x',Math.abs(t)]);return{L,R}};
+const fit={};
+function scale(s,h,slot){const set=ERAS[s]?Object.keys(ERAS):Y.map(String),id=(ERAS[s]?'e':'y')+h+slot;if(fit[id])return fit[id];const all=set.flatMap(z=>Object.values(sides(z)));let lo=0,hi=.02;for(let i=0;i<40;i++){const k=(lo+hi)/2;all.every(l=>sum(l.map(n=>Math.max(n[1]*k,slot)+3))<=h&&sum(l.map(n=>n[1]))*k<=h-10)?lo=k:hi=k}return fit[id]=lo}
+const TOP=42; // strip for the caption
+function plan(s,h,slot){const k=scale(s,h,slot),o={},{L,R}=sides(s);for(const[c,l]of[['L',L],['R',R]]){const T=sum(l.map(n=>n[1])),box=l.map(n=>Math.max(n[1]*k,slot));let y=TOP+(h-sum(box)-3*(l.length-1))/2,p=TOP+(h-T*k)/2;l.forEach(([i,v],j)=>{o[c+i]={y:y+(box[j]-v*k)/2,h:v*k,p,v,o:1};y+=box[j]+3;p+=v*k});o['T'+c]=T*k}return o}
+const rib=(x0,a,x1,b,h)=>{const c=(x0+x1)/2;return`M${x0} ${a}C${c} ${a} ${c} ${b} ${x1} ${b}V${b+h}C${c} ${b+h} ${c} ${a+h} ${x0} ${a+h}Z`};
+let cur=null,raf=0,rest=0;
+function paint(o,w,h,lab,wide){
+  const xl=lab,xr=w-lab,c=w/2;set($('gL'),{x1:xl,x2:c});set($('gR'),{x1:c,x2:xr});
+  for(const s of'LR')for(const k of KEYS){const e=part[s+k],q=o[s+k],on=q&&q.o>.01;for(const z of['rb','dt','nd','tx'])e[z].style.display=on?'':'none';if(!on)continue;
+    const L=s=='L',hh=Math.max(q.h,1.2),m=q.h/2,x0=L?xl+5:c+6,x1=L?c-6:xr-5,y0=L?q.y:q.p,y1=L?q.p:q.y;
+    e.rb.setAttribute('d',rib(x0,y0,x1,y1,hh));const cx=(x0+x1)/2;set(e.dt,{d:`M${x0} ${y0+m}C${cx} ${y0+m} ${cx} ${y1+m} ${x1} ${y1+m}`,'stroke-width':Math.max(1.4,Math.min(3.4,q.h*.16))});
+    set(e.nd,{x:L?xl:xr-5,y:q.y,height:hh});
+    const[a,b]=e.tx.children,tx=L?xl-8:xr+8,cy=q.y+m;e.tx.style.opacity=q.o;e.tx.setAttribute('text-anchor',L?'end':'start');
+    a.textContent=k=='x'?(L?'From abroad':'Taken abroad'):G[k];b.textContent=int(q.v);
+    if(wide){set(a,{x:tx,y:cy+4.5});b.removeAttribute('x');b.removeAttribute('y');b.setAttribute('dx',7)}else{set(a,{x:tx,y:cy-2});set(b,{x:tx,y:cy+13});b.removeAttribute('dx')}}
+  const T=o.TL;set(part.pot,{x:c-6,y:TOP+(h-T)/2,height:T});set(part.cap,{x:c,y:13});set(part.sub,{x:c,y:30})}
+function drawFlow(anim){
+  const s=st.scope,w=F.clientWidth,wide=w>=640,h=wide?430:540,slot=wide?23:28,lab=wide?176:117,to=plan(s,h,slot),from=cur||to,keys=new Set([...Object.keys(from),...Object.keys(to)]),t0=performance.now(),dur=anim&&!still?700:0;
+  set(F,{viewBox:`0 0 ${w} ${h+TOP}`});F.style.height=h+TOP+'px';part.sub.textContent=`moved ${rs(sum(sides(s).L.map(n=>n[1])))}`;
+  const f=flowOf(s),one=!ERAS[s];for(const c of'LR')for(const k of KEYS){const v=k=='x'?0:f[k];part[c+k].say=k=='x'?`<b>${c=='L'?'New money from abroad':'Money taken out of India'}</b>${rs(sum(f))}`:`<b>${FULL[k]}</b>${v<0?'Sold':'Bought'} ${rs(v)}${one&&s!='2012'?`<br>${pc(D.pct[s][k])} of what they held`:''}`}
+  cancelAnimationFrame(raf);
+  const step=t=>{const q=dur?Math.min(1,Math.max(0,(t-t0)/dur)):1,e=1-(1-q)**3,o={};
+    for(const k of keys){if(k[0]=='T'){o[k]=from[k]+(to[k]-from[k])*e;continue}const A=from[k]||{...to[k],y:to[k].y+to[k].h/2,p:to[k].p+to[k].h/2,h:0,o:0},B=to[k]||{...from[k],y:from[k].y+from[k].h/2,p:from[k].p+from[k].h/2,h:0,o:0},r=o[k]={};for(const z of['y','h','p','o'])r[z]=A[z]+(B[z]-A[z])*e;r.v=B.v}
+    cur=o;paint(o,w,h,lab,wide);if(q<1)raf=requestAnimationFrame(step);else cur=to};
+  step(t0);
+  if(anim&&!still){F.classList.add('run');clearTimeout(rest);rest=setTimeout(()=>F.classList.remove('run'),4500)}}
+
+/* what is chosen */
+$('eras').innerHTML=Object.entries(ERAS).map(([k,[a,b]])=>{const y=inside(k),f=sum(y.map(fii)),d=sum(y.map(dii)),v=x=>`${sg(x)}₹${(Math.abs(x)/1e5).toFixed(2)}`;return`<button data-s="${k}"><b>${a}</b><span>${b}</span><em style="--c:var(--f)">${v(f)}</em><em style="--c:var(--d)">${v(d)}</em></button>`}).join('');
+function choose(s,anim=true){
+  st.scope=String(s);const y=inside(st.scope),f=sum(y.map(fii)),d=sum(y.map(dii)),e=ERAS[st.scope];
+  $('scope').textContent=e?e[0]:s==2026?'2026 so far':s;
+  $('tot').innerHTML=[['f','Foreign',f],['d','Domestic',d]].map(([c,n,v])=>`<div style="--c:var(--${c})"><dt>${n} ${v<0?'sold':'bought'}</dt><dd>${rs(v)}</dd></div>`).join('');
+  $('story').textContent=STORY[st.scope];if(!e){$('yr').value=s;$('yr').setAttribute('aria-valuetext',s)}
+  for(const b of $('eras').children)b.setAttribute('aria-pressed',b.dataset.s==st.scope);
+  drawYears();drawFlow(anim)}
+let timer=0;
+const face=on=>{const b=$('play');b.lastElementChild.textContent=on?'Pause':'Play';b.setAttribute('aria-label',on?'Pause':'Play 2012 to 2026');b.querySelector('path').setAttribute('d',on?'M2 1h4v12H2zM8 1h4v12H8z':'M2 1l11 6-11 6z')};
+const stop=()=>{clearInterval(timer);timer=0;face(false)};
+$('play').onclick=()=>{if(timer)return stop();let y=ERAS[st.scope]||st.scope=='2026'?2012:+st.scope+1;choose(y);face(true);if(innerWidth<900)requestAnimationFrame(()=>$('stage').scrollIntoView({block:'start',behavior:still?'auto':'smooth'}));timer=setInterval(()=>{if(++y>2026)return stop();choose(y)},2800)};
+const move=n=>{stop();const l=ERAS[st.scope]?Object.keys(ERAS):Y.map(String),i=l.indexOf(st.scope)+n;if(l[i])choose(l[i])};
+$('back').onclick=()=>move(-1);$('fwd').onclick=()=>move(1);
+$('eras').onclick=e=>{const b=e.target.closest('button');if(b){stop();choose(b.dataset.s)}};
+$('yr').oninput=e=>{stop();choose(e.target.value)};
+V.addEventListener('click',e=>{stop();choose(yearAt(e))});
+
+/* ownership lines */
+function drawOwn(){
+  const s=$('own'),w=s.clientWidth,nar=w<520,h=nar?250:310,l=26,r=nar?112:124,t=20,b=24,o=D.own,X=[...o.y,2026.5],P=[[o.d,'d',o.last[1],'Domestic'],[o.f,'f',o.last[0],'Foreign'],[o.m,'d',o.last[2],'Mutual funds']],x=v=>l+(v-2001)/25.5*(w-l-r),y=v=>t+(24-v)/24*(h-t-b);
+  let q='';for(const v of[0,5,10,15,20])q+=`<line x1="${l}" x2="${w-r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text class="t" x="${l-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  for(const v of[2001,2005,2010,2015,2020,2025])q+=`<text class="t" x="${x(v)}" y="${h-4}" text-anchor="middle">${v}</text>`;
+  P.forEach(([a,c,z,n],i)=>{const p=[...a,z].map((v,j)=>`${x(X[j]).toFixed(1)} ${y(v).toFixed(1)}`);q+=`<path d="M${p.join('L')}" fill="none" stroke="var(--${c})" stroke-width="${i==2?2:2.6}" stroke-linejoin="round" ${i==2?'stroke-dasharray="5 4"':''}/><circle cx="${x(2026.5)}" cy="${y(z)}" r="4" fill="var(--${c})"/><text x="${x(2026.5)+9}" y="${y(z)+4.5}"><tspan class="b">${z}%</tspan><tspan dx="5" class="t" style="font-size:13px">${i==2?'Funds':n}</tspan></text>`});
+  const c=x(2024.75);q+=`<circle cx="${x(2014)}" cy="${y(22.1)}" r="4" fill="var(--f)"/><text x="${x(2014)}" y="${y(22.1)-9}" text-anchor="middle">22.1% in March 2014</text><line x1="${c}" x2="${c}" y1="${y(17)}" y2="${y(1.6)}" stroke="var(--muted)" stroke-dasharray="2 3"/><text x="${c-6}" y="${y(1.6)}" text-anchor="end">They cross, Dec 2024</text><g id="ox"></g>`;
+  set(s,{viewBox:`0 0 ${w} ${h}`});s.style.height=h+'px';s.innerHTML=q;
+  s._at=e=>{const v=2001+(e.clientX-s.getBoundingClientRect().left-l)/(w-l-r)*25.5;let j=0;X.forEach((k,i)=>{if(Math.abs(k-v)<Math.abs(X[j]-v))j=i});$('ox').innerHTML=`<line x1="${x(X[j])}" x2="${x(X[j])}" y1="${t}" y2="${h-b}" stroke="var(--ink)" stroke-width="1"/>`;return`<b>${j==26?'September 2026':'March '+X[j]}</b>`+P.map(([a,,z,n])=>`${n} ${[...a,z][j]}%`).join('<br>')}}
+hint($('own'),e=>$('own')._at(e));$('own').addEventListener('pointerleave',()=>$('ox').innerHTML='');
+$('sip').innerHTML=D.sip.map(([y,v])=>`<div><span class="n">${(v/1000).toFixed(v<1e4?1:0)}</span><i style="height:${v/32160*70}%"></i><b style="font-weight:500">${"'"+String(y).slice(2)}</b></div>`).join('');
+
+/* then and now */
+const pairs=(rows,c)=>rows.sort((a,b)=>b[1]-a[1]).map(([n,a,b])=>`<div class="r"><span>${n}</span><div style="--c:var(--${c})"><i style="width:${a/36*100}%"></i><i style="width:${b/36*100}%"></i></div><span class="n">${a.toFixed(1)} to <b>${b.toFixed(1)}</b></span></div>`).join('');
+const J14=[27.2,7.2,2.4,3.7,6.6,2.2,3.4,1.3,5.5,4.2,3.2,7.5,7.5,13.9]; // June 2014, NSDL, share of foreign holdings
+$('dbf').innerHTML=pairs(J14.map((a,i)=>[G[i],a,D.hold[2026][i]]),'f');
+function drawWho(){const k=st.who,c=k=='mf'?'d':'i';$('dbd').innerHTML=pairs(GN.map((n,i)=>[n,D.alloc['2019-12'][k][i],D.alloc['2026-03'][k][i]]),c);$('dkey').innerHTML=`<span><i style="--c:var(--${c});opacity:.42"></i>December 2019</span><span><i style="--c:var(--${c})"></i>March 2026</span><span>% of what they hold</span>`;for(const b of $('who').children)b.setAttribute('aria-pressed',b.dataset.w==k)}
+$('who').onclick=e=>{const b=e.target.closest('button');if(b){st.who=b.dataset.w;drawWho()}};
+
+/* heatmap */
+const CUT={c:[5000,20000,40000],p:[2,6,12]};
+const bin=(v,u)=>{const a=Math.abs(v),q=CUT[u],i=a<q[0]?(a<q[0]/10?0:1):a<q[1]?1:a<q[2]?2:3;return i?(v<0?'m':'p')+i:'z'};
+function drawHeat(){
+  const u=st.unit,val=(y,i)=>u=='c'?D.flow[y][i]:D.pct[y][i];
+  $('heat').innerHTML=`<colgroup><col>${Y.map(()=>'<col>').join('')}</colgroup><thead><tr><th></th>${Y.map(y=>`<th scope="col" aria-label="${y}"><span class="yy">20</span>${String(y).slice(2)}</th>`).join('')}</tr></thead><tbody>${G.map((g,i)=>`<tr data-i="${i}" data-on="${+(i==st.sec)}"><th scope="row"><button>${g}</button></th>${Y.map(y=>{const v=val(y,i),none=u=='p'&&(v==null||y==2012||Number.isNaN(v)||i==14),c=none?'':bin(v,u);return`<td data-y="${y}" class="${none?'no':/3/.test(c)?'k':''}" style="--c:var(--${c})">${none?'':u=='c'?(Math.round(v/1000)?(v<0?'−':'')+Math.abs(Math.round(v/1000)):'0'):(v<0?'−':'')+Math.abs(v).toFixed(0)}</td>`}).join('')}</tr>`).join('')}</tbody>`;
+  $('ramp').innerHTML=`Sold <span>${['m3','m2','m1','z','p1','p2','p3'].map(c=>`<i style="--c:var(--${c})"></i>`).join('')}</span> Bought<div style="flex-basis:100%">${u=='c'?'Colours step up at ₹5,000, ₹20,000 and ₹40,000 crore. Numbers on wide screens are ₹ thousand crore.':'Colours step up at 2%, 6% and 12% of what they held at the start of the year. Outlined squares have no starting figure.'}</div>`;
+  for(const b of $('unit').children)b.setAttribute('aria-pressed',b.dataset.u==u)}
+$('unit').onclick=e=>{const b=e.target.closest('button');if(b){st.unit=b.dataset.u;drawHeat()}};
+$('heat').onclick=e=>{const r=e.target.closest('tr[data-i]');if(!r)return;st.sec=+r.dataset.i;for(const q of $('heat').querySelectorAll('tr[data-i]'))q.dataset.on=+(q==r);drawSec()};
+hint($('heat'),e=>{const c=e.target.closest('td');if(!c)return;const i=+c.parentNode.dataset.i,y=+c.dataset.y,v=D.flow[y][i];return`<b>${FULL[i]}, ${y}</b>${v<0?'Sold':'Bought'} ${rs(v)}${y>2012&&i<14?`<br>${pc(D.pct[y][i])} of what they held`:''}`});
+
+/* one sector in full. The line uses year ends until the fortnightly file beside this page has loaded */
+const NOTE={0:'From July 2014 to March 2018 several large banks sat under New and unsorted, so the low stretch then is a filing gap. The short dips in 2019, 2023 and 2025 look the same: one company refiled after a split or merger.',11:'The two short dips, in 2017 and 2024, look like one large company refiled after a bonus issue.',14:'The hump from July 2014 to March 2018 is several large banks that belong in financials.'};
+let FN=null; // [time in years, share of holdings per group]
+fetch('nsdl-fortnights.csv').then(r=>r.ok?r.text():Promise.reject()).then(t=>{FN=t.trim().split('\n').slice(1).map(l=>l.split(',')).filter(c=>c[16]).map(c=>{const[y,m,h]=c[0].split('-').map(Number),v=c.slice(16).map(Number),T=sum(v);return[y+(m-1+h/2)/12,v.map(x=>x/T*100)]});drawSec()}).catch(()=>{});
+function drawSec(){
+  const i=st.sec,h=Y.map(y=>D.hold[y][i]),f=Y.map(y=>D.flow[y][i]),R=D.rng[i],neg=f.filter(v=>v<0).length,all=sum(f);
+  $('sec').innerHTML=`<h3>${FULL[i]}</h3><dl><div><dt>Share of foreign holdings</dt><dd>${h[14].toFixed(1)}%<small>${R[0].toFixed(1)}% to ${R[1].toFixed(1)}% since March 2018</small></dd></div><div><dt>${all<0?'Sold':'Bought'} since 2012, net</dt><dd>${rs(all)}<small>selling in ${neg} of 15 years</small></dd></div><div><dt>${D.r3[i]<0?'Sold':'Bought'} in the last three months</dt><dd>${rs(D.r3[i])}<small>${i<14?`ranked ${D.rank[i]} of 14 for its size`:'mostly new listings'}</small></dd></div>${i<14?`<div><dt>Mutual funds in November</dt><dd>${Math.abs(D.mf[i])<50?'flat':`${rs(D.mf[i])} ${D.mf[i]<0?'sold':'bought'}`}</dd></div>`:''}</dl>${NOTE[i]?`<p class="small">${NOTE[i]}</p>`:''}<svg id="ss" role="img" aria-label="Share of foreign holdings and yearly net buying, ${FULL[i]}"></svg>${i<14?`<a class="go to" href="#holders" data-own="${i}">Who holds ${G[i]=='IT'?'IT':G[i].toLowerCase()}, by name</a>`:''}`;
+  const s=$('ss'),w=s.clientWidth,l=34,H=270,x=j=>l+(j+.5)*(w-l)/15,mx=Math.max(...f,0),mn=Math.min(...f,0),y2=v=>158+(mx-v)/(mx-mn||1)*88,bw=Math.min(26,(w-l)/15*.62),k=v=>`${v<0?'−':''}${Math.abs(v)>=1e3?Math.round(Math.abs(v)/1000)+'k':Math.round(Math.abs(v))}`;
+  const pts=FN?FN.map(r=>[l+(r[0]-2012)/15*(w-l),r[1][i]]):h.map((v,j)=>[x(j),v]),top=Math.max(...pts.map(p=>p[1]))*1.18,y=v=>26+(1-v/top)*90,z=pts.length-1,hi=pts.reduce((a,p,j)=>p[1]>pts[a][1]?j:a,0);
+  let q=`<text class="t" x="0" y="11">Share of all foreign holdings${FN?', every fortnight':' at year end'}, %</text><line x1="${l}" x2="${w}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/><path d="M${pts.map(p=>`${p[0].toFixed(1)} ${y(p[1]).toFixed(1)}`).join('L')}" fill="none" stroke="var(--f)" stroke-width="2.2" stroke-linejoin="round"/>`;
+  for(const j of new Set([...(pts[z][0]-pts[hi][0]>44?[hi]:[]),z])){const[a,b]=pts[j];q+=`<circle cx="${a}" cy="${y(b)}" r="4" fill="var(--f)"/><text class="b" x="${Math.min(a,w-14)}" y="${y(b)-9}" text-anchor="middle">${b.toFixed(1)}</text>`}
+  q+=`<text class="t" x="0" y="146">Net buying each year, ₹ crore</text><line x1="${l}" x2="${w}" y1="${y2(0)}" y2="${y2(0)}" stroke="var(--muted)"/>`;
+  f.forEach((v,j)=>q+=`<rect x="${x(j)-bw/2}" y="${Math.min(y2(0),y2(v))}" width="${bw}" height="${Math.max(1,Math.abs(y2(v)-y2(0)))}" rx="2" fill="var(--${v<0?'s':'f'})"/><text class="t" x="${x(j)}" y="${H-3}" text-anchor="middle">'${String(Y[j]).slice(2)}</text>`);
+  for(const v of new Set([mx,mn]))if(v)q+=`<text class="t" x="${l-5}" y="${y2(v)+4}" text-anchor="end">${k(v)}</text>`;
+  set(s,{viewBox:`0 0 ${w} ${H}`});s.style.height=H+'px';s.innerHTML=q;
+  hint(s,e=>{const j=Math.floor((e.clientX-s.getBoundingClientRect().left-l)/(w-l)*15);return j>=0&&j<15?`<b>${Y[j]}</b>${h[j].toFixed(1)}% of holdings<br>${f[j]<0?'Sold':'Bought'} ${rs(f[j])}`:''})}
+
+/* who holds each sector. Every name and amount comes from holders.json beside this page */
+let Q=null,now=null;const trail=[],more=new Set();
+const TY=[['f','Foreign investors','foreign investor','foreign investors'],['d','Mutual funds','fund house','mutual funds'],['i','Insurers and pension funds','insurer or pension fund','insurers and pension funds']];
+const lakh=x=>(x/1e5).toFixed(x<1e6?2:1),low=g=>g=='IT'?g:g.toLowerCase(),secOf=c=>G[c[2]]&&c[2]<14?G[c[2]]:Q.x[c[3]];
+const house=i=>{const h=Q.h[i];return h[1]==1&&!/mutual|MF$|fund/i.test(h[0])?h[0]+' Mutual Fund':h[0]};
+const wide=(v,m,full=1)=>`<i class="${full?'':'p'}" style="width:max(3px,${(v/m*100).toFixed(1)}%)"></i>`;
+const plain=s=>s.toLowerCase().replace(/[^a-z0-9&]+/g,' ').trim();
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function index(q){
+  Q=q;const add=(m,k,v)=>m.set(k,(m.get(k)||0)+v),rank=m=>[...m].sort((a,b)=>b[1]-a[1]);
+  q.t=Array.from({length:15},()=>[0,0,0]);q.in=q.t.map(()=>[]);const hs=q.t.map(()=>new Map()),ss=q.t.map(()=>new Map());q.hv=q.h.map(()=>Array(15).fill(0));q.hc=q.h.map(()=>[]);
+  q.c.forEach((c,i)=>{const g=c[2];q.in[g].push(i);for(const k of[0,1,2])q.t[g][k]+=c[5+k];for(let j=0;j<c[8].length;j+=2){const h=c[8][j],v=c[8][j+1];add(hs[g],h,v);q.hv[h][g]+=v;q.hc[h].push([i,v])}});
+  q.s.forEach((s,i)=>s[2].forEach((v,g)=>v&&ss[g].set(i,v)));
+  q.hs=hs.map(rank);q.ss=ss.map(rank);for(const l of q.hc)l.sort((a,b)=>b[1]-a[1]);
+  q.all=[0,1,2].map(k=>sum(q.t.map(t=>t[k])));q.avg=q.all.map((a,k)=>q.t.map(t=>t[k]/a));
+  q.ix=[...q.c.map((c,i)=>['c',i,c[1],plain(c[1]+' '+c[0]),secOf(c)]),...q.h.map((h,i)=>['h',i,house(i),plain(house(i)),TY[h[1]][2]]),...q.s.map((s,i)=>['s',i,s[0],plain(s[0]),'scheme'])];
+  // names are shown as text, so they are escaped once here, after the find box has its plain copy
+  for(const x of q.ix){x[2]=esc(x[2]);x[4]=esc(x[4])}for(const l of[q.h,q.s,q.f])for(const x of l)x[0]=esc(x[0]);for(const c of q.c)c[1]=esc(c[1]);q.n=q.n.map(esc);q.x=q.x.map(esc)}
+function drawMix(){
+  if(!Q)return;const ord=[...Array(14).keys()].sort((a,b)=>sum(Q.t[b])-sum(Q.t[a]));
+  $('mix').innerHTML=ord.map(i=>{const t=Q.t[i],s=sum(t);return`<button data-i="${i}" aria-pressed="${i==st.hs}"><span>${G[i]}</span><span class="s">${t.map((v,k)=>`<i style="--c:var(--${TY[k][0]});width:${v/s*100}%"></i>`).join('')}</span><span class="n">${(s/1e5).toFixed(1)}</span></button>`}).join('')}
+$('mix').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)};
+hint($('mix'),e=>{const b=e.target.closest('button');if(!b)return;const t=Q.t[+b.dataset.i],s=sum(t);return`<b>${FULL[+b.dataset.i]}</b>`+t.map((v,k)=>`${TY[k][1]} ${(v/s*100).toFixed(0)}%, ${rs(v)}`).join('<br>')});
+function pick(i){st.hs=i;more.clear();drawMix();drawHold()}
+const line=(k,i,n,v,m,full,sub='')=>`<li data-${k}="${i}"><span><button class="nm">${n}</button>${sub}</span><span class="n">${int(v)}</span>${m?wide(v,m,full):''}</li>`;
+function drawHold(){
+  if(!Q)return;const g=st.hs,t=Q.t[g],own=[0,1,2].map(k=>Q.hs[g].filter(([h])=>Q.h[h][1]==k)),shown=own.map((l,k)=>k==1&&st.hm=='s'?Q.ss[g]:l),m=Math.max(...shown.map(l=>l[0]?l[0][1]:0));
+  const list=(k)=>{const l=shown[k],s=k==1&&st.hm=='s',n=more.has(k)?l.length:8;return`<div class="li" style="--c:var(--${TY[k][0]})"><h4>${TY[k][1]}<span class="n">₹${lakh(t[k])} lakh crore</span></h4><div class="cov"><i style="width:${sum(own[k].map(x=>x[1]))/t[k]*100}%"></i></div><p class="small" style="margin:0">Names cover ${Math.min(100,sum(own[k].map(x=>x[1]))/t[k]*100).toFixed(0)}% of this</p>${k==1?`<div class="seg sm" id="hm" role="group" aria-label="Show"><button data-m="h" aria-pressed="${!s}">Fund houses</button><button data-m="s" aria-pressed="${s}">Schemes</button></div>`:''}<ol>${l.slice(0,n).map(([i,v])=>s?line('s',i,Q.s[i][0],v,m,1):line('h',i,Q.h[i][0],v,m,Q.h[i][2])).join('')}</ol>${l.length>8?`<button class="go more" data-more="${k}">${more.has(k)?'Show fewer':`Show all ${l.length}`}</button>`:''}</div>`};
+  const co=Q.in[g],nc=more.has('c')?co.length:12,x={};for(const i of co){const n=Q.x[Q.c[i][3]];x[n]=(x[n]||0)+1}const xs=Object.entries(x).sort((a,b)=>b[1]-a[1]).map(([n,c])=>`${n} (${c})`);
+  $('hold').innerHTML=`<h3>${FULL[g]}</h3><p>${co.length} companies. These three groups hold ₹${lakh(sum(t))} lakh crore of their shares.</p>${g==9?'<p class="small">GQG Partners sold about ₹10,153 crore of Adani Power on 8 December, after these filings.</p>':''}<p class="small key"><span>₹ crore</span><span><i style="--c:var(--muted)"></i>Full portfolio seen</span><span><i class="p" style="--c:var(--muted)"></i>Only stakes of 1% or more seen, so the real figure is higher</span></p><div class="tri">${[0,1,2].map(list).join('')}</div>
+  <h4 style="margin:34px 0 0;font-size:1.08rem">The ${co.length} companies</h4><p class="small" style="margin:.3em 0 0">Listed by the exchange under ${xs.length>1?xs.slice(0,-1).join(', ')+' and '+xs.at(-1):xs[0]}. Amounts held, ₹ crore. Tap a company to see who holds it.</p>
+  <table class="tb co"><thead><tr><th>Company</th><th>Foreign</th><th>Funds</th><th>Insurers, pension</th></tr></thead><tbody class="n">${co.slice(0,nc).map(i=>{const c=Q.c[i];return`<tr data-c="${i}"><th scope="row"><button class="nm">${c[1]}</button></th><td>${int(c[5])}</td><td>${int(c[6])}</td><td>${int(c[7])}</td></tr>`}).join('')}</tbody></table>${co.length>12?`<button class="go more" data-more="c">${more.has('c')?'Show fewer':`Show all ${co.length} companies`}</button>`:''}`}
+$('hold').onclick=e=>{const b=e.target.closest('[data-more]'),m=e.target.closest('[data-m]');if(b){const k=b.dataset.more=='c'?'c':+b.dataset.more,y=b.getBoundingClientRect().top,shut=more.has(k);shut?more.delete(k):more.add(k);drawHold();if(shut)scrollBy(0,$('hold').querySelector(`[data-more="${k}"]`).getBoundingClientRect().top-y)}else if(m){st.hm=m.dataset.m;more.delete(1);drawHold()}else open(e)};
+
+/* one holder, scheme or company in a card */
+const card=$('card');card.className='card';
+function open(e){const b=e.target.closest('[data-h],[data-s],[data-c]');if(!b)return;const k='h' in b.dataset?'h':'s' in b.dataset?'s':'c';show(k,+b.dataset[k])}
+function show(k,i,back){
+  const up=card.matches(':popover-open');if(!up)trail.length=0;else if(!back&&now)trail.push(now);now=[k,i];
+  const[t,c,body]={h:holderCard,s:schemeCard,c:companyCard}[k](i);card.style.setProperty('--c',`var(--${c})`);
+  card.innerHTML=`<div class="top2">${trail.length?'<button data-back aria-label="Back">‹</button>':''}<b>${t}</b><button data-shut aria-label="Close">×</button></div>${body}`;if(!up)card.showPopover();card.scrollTop=0}
+card.onclick=e=>{if(e.target.closest('[data-shut]'))card.hidePopover();else if(e.target.closest('[data-back]')){const[k,i]=trail.pop();show(k,i,1)}else open(e)};
+// split by sector against the average of the same kind of holder
+function split(v,k,full,part){
+  const T=sum(v),A=Q.avg[k],o=[...Array(14).keys()].filter(i=>v[i]>0).sort((a,b)=>v[b]-v[a]),mx=Math.max(...o.map(i=>Math.max(v[i]/T,A[i]))),d=[...Array(14).keys()].map(i=>[i,(v[i]/T-A[i])*100]).sort((a,b)=>b[1]-a[1]),hi=d[0],lo=d[13],say=full&&(hi[1]>=3||lo[1]<=-3);
+  return`<h4>By sector</h4><p class="small" style="margin:.2em 0 .5em">Share and ₹ crore. The upright line is the average for all ${TY[k][3]}.${say?` Compared with it, most extra weight is in ${low(G[hi[0]])} (+${hi[1].toFixed(0)} points) and least in ${low(G[lo[0]])} (−${Math.abs(lo[1]).toFixed(0)}).`:''}</p>${o.map(i=>`<div class="bs"><span>${G[i]}</span><div><i class="${full?'':'p'}" style="width:${v[i]/T/mx*96}%"></i><u style="left:${A[i]/mx*96}%"></u></div><span class="n">${(v[i]/T*100).toFixed(v[i]/T<.0095?1:0)}%</span><span class="n">${int(v[i])}</span></div>`).join('')}`}
+const tops=(l,t)=>`<h4>${t}</h4><ol>${l.map(([c,v])=>line('c',c,Q.c[c][1],v,0,1,`<small>${(v/Q.c[c][4]*100).toFixed(1)}% of it</small>`)).join('')}</ol>`;
+function holderCard(i){
+  const h=Q.h[i],k=h[1],v=Q.hv[i],T=sum(v),sc=Q.s.map((s,j)=>[j,s]).filter(x=>x[1][1]==i).slice(0,10),fu=Q.f.filter(f=>f[1]==i),n=Q.hc[i].length;
+  return[house(i),TY[k][0],`<p><b style="display:inline">${rs(T)}</b> in ${n} ${n>1?'companies':'company'}. ${Q.n[h[3]]}</p>${split(v,k,h[2])}${tops(Q.hc[i].slice(0,12),n>12?'Its 12 largest holdings':'Holdings')}${sc.length?`<h4>Largest schemes</h4><ol>${sc.map(([j,s])=>line('s',j,s[0],sum(s[2]),0,1)).join('')}</ol>`:''}${fu.length?`<h4>US funds counted here</h4><ol>${fu.map(f=>`<li style="cursor:auto"><span><a href="https://www.sec.gov${f[4]}">${f[0]}</a><small>${f[3].split('-').reverse().map((x,j)=>j==1?['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+x]:+x).join(' ')}</small></span><span class="n">${int(f[2])}</span></li>`).join('')}</ol>`:''}`]}
+function schemeCard(i){
+  const s=Q.s[i],T=sum(s[2]),l=[];for(let j=0;j<s[4].length;j+=2)l.push([s[4][j],s[4][j+1]]);
+  return[s[0],'d',`<p><b style="display:inline">${rs(T)}</b> in ${s[3]} companies. A scheme of <button class="nm" data-h="${s[1]}">${house(s[1])}</button>.</p>${split(s[2],1,1)}${tops(l,s[3]>10?'Its 10 largest holdings':'Holdings')}`]}
+function companyCard(i){
+  const c=Q.c[i],l=[],z=[],p=v=>(v/c[4]*100).toFixed(1)+'%';for(let j=0;j<c[8].length;j+=2)l.push([c[8][j],c[8][j+1]]);for(let j=0;j<c[9].length;j+=2)z.push([c[9][j],c[9][j+1]]);const m=l[0]?l[0][1]:1;
+  return[c[1],'f',`<p>${secOf(c)}. The exchange lists it under ${Q.x[c[3]]}. Amounts are ₹ crore, and percentages are of the company's shares${c[0]in{HDFCBANK:1,ICICIBANK:1,INFY:1,WIPRO:1,DRREDDY:1,AXISBANK:1}?', leaving out those behind foreign receipts (ADRs, GDRs)':''}.</p><div style="margin-top:14px">${[0,1,2].map(k=>`<div class="bs" style="--c:var(--${TY[k][0]});min-height:36px"><span>${TY[k][1]}</span><div><i style="width:${c[5+k]/Math.max(c[5],c[6],c[7],1)*96}%"></i></div><span class="n">${Math.round(c[5+k]/c[4]*100)}%</span><span class="n">${int(c[5+k])}</span></div>`).join('')}</div>
+  <h4>Named holders</h4>${l.length?`<ol>${l.slice(0,25).map(([h,v])=>`<li data-h="${h}" style="--c:var(--${TY[Q.h[h][1]][0]})"><span><span class="dot"></span><button class="nm">${house(h)}</button><small>${p(v)}</small></span><span class="n">${int(v)}</span>${wide(v,m,Q.h[h][2])}</li>`).join('')}</ol>${l.length>25?`<p class="small">And ${l.length-25} more, each under ${rs(l[24][1])}.</p>`:''}`:'<p>No holder is named for this company.</p>'}${z.length?`<h4>Schemes with the most, from 12 fund houses</h4><ol>${z.map(([q,v])=>line('s',q,Q.s[q][0],v,0,1,`<small>${p(v)}</small>`)).join('')}</ol>`:''}`]}
+
+/* find box */
+const qi=$('q'),hits=$('hits');
+function find(){
+  const t=plain(qi.value);if(!Q||t.length<2){hits.hidden=true;return}
+  const r=Q.ix.filter(x=>(' '+x[3]).includes(' '+t)),a=k=>r.filter(x=>x[0]==k).sort((x,y)=>y[3].startsWith(t)-x[3].startsWith(t)),l=[...a('c').slice(0,4),...a('h').slice(0,3),...a('s').slice(0,4)];
+  hits.innerHTML=l.length?l.map(x=>`<button data-${x[0]}="${x[1]}">${x[2]}<span>${x[4]}</span></button>`).join(''):'<p>No match among these 744 companies and their named holders.</p>';hits.hidden=false}
+qi.oninput=qi.onfocus=find;qi.onkeydown=e=>{if(e.key=='Escape')hits.hidden=true;if(e.key=='Enter'){const b=hits.querySelector('button');if(b&&!hits.hidden){e.preventDefault();b.click()}}};
+hits.onclick=e=>{const b=e.target.closest('button');if(b){hits.hidden=true;open(e)}};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.find'))hits.hidden=true});document.addEventListener('focusin',e=>{if(!e.target.closest('.find'))hits.hidden=true});
+$('sec').addEventListener('click',e=>{const a=e.target.closest('[data-own]');if(a)pick(+a.dataset.own)});
+fetch('holders.json').then(r=>r.ok?r.json():Promise.reject()).then(q=>{index(q);drawMix();drawHold()}).catch(()=>{$('hold').innerHTML='<p>The names could not load. Refresh the page to try again.</p>'});
+
+/* country and kind of foreign investor, NSDL, 30 November 2026 */
+{const rows=(a,T)=>a.map(([n,v])=>`<div class="r"><span>${n}</span><div style="--c:var(--f)"><i style="width:${v/a[0][1]*100}%"></i></div><span class="n"><b>${(v/1e5).toFixed(1)}</b>, ${(v/T*100).toFixed(v/T<.0095?1:0)}%</span></div>`).join('');
+$('ctry').innerHTML=rows([['United States',3300791],['Luxembourg',535969],['Ireland',527657],['Singapore',432829],['United Kingdom',328144],['Mauritius',279916],['Norway',277344],['Japan',203446],['Canada',196286],['France',149477],['All other countries',1159016]],7390876);
+$('kind').innerHTML=rows([['Investment funds',5098905],['Governments, sovereign funds and central banks',1062364],['Pension funds',744839],['Banks, brokers and managers',225759],['Companies, family offices and others',105547],['Insurers',91160],['Universities and charities',38712]],7367286)}
+
+/* November, side by side */
+{const ord=[...Array(14).keys()].sort((a,b)=>D.nov[b]-D.nov[a]),box=(a)=>{const mx=Math.max(...a,0),mn=Math.min(...a,0),r=mx-mn;return v=>[(-mn)/r*100,(Math.min(v,0)-mn)/r*100,Math.abs(v)/r*100]},bf=box(D.nov.slice(0,14)),bm=box(D.mf.slice(0,14)),cell=(v,b,c)=>{const[o,l,w]=b(v);return`<div class="c"><span>${v<0?'−':''}${int(v)}</span><div class="bx" style="--o:${o}%;--c:var(--${c})"><i style="left:${l}%;width:max(1.5px,${w}%)"></i></div></div>`};
+$('nw').innerHTML=`<div class="r h"><span></span><span>Foreign investors</span><span>Mutual funds</span></div>`+ord.map(i=>`<div class="r"><span>${G[i]}</span>${cell(D.nov[i],bf,'f')}${cell(D.mf[i],bm,'d')}</div>`).join('')}
+
+/* habit, order */
+{const N=['Five most bought','Middle four','Five least bought'],bars=(t,a,f,m,c)=>`<div><h4>${t}</h4>${N.map((n,i)=>`<div class="r"><span>${n}</span><span class="q" style="--c:var(--${c})"><i style="width:${a[i]/m*70}%"></i>${f(a[i])}</span></div>`).join('')}</div>`;
+$('odds').innerHTML=bars('How often foreign investors were net buyers in the next three months',[65,51,42],v=>v+'%',65,'f')+bars('Percentage points by which those shares beat all foreign holdings in the same months',[.4,.5,.5],v=>'+'+v,.5,'link')}
+{const by=[...Array(14).keys()].sort((a,b)=>D.rank[a]-D.rank[b]),row=i=>{const v=D.r3p[i],w=Math.abs(v)/8*50;return`<div class="r"><span>${G[i]}</span><div class="bx" style="--o:50%;--c:var(--${v<0?'s':'f'})"><i style="left:${v<0?50-w:50}%;width:max(2px,${w}%)"></i></div><span>${Math.abs(v)<.05?'0.0%':pc(v)}</span></div>`};
+$('rank').innerHTML=[['Most bought','bought again 65 times in 100',0,5],['Middle','51 in 100',5,9],['Least bought','42 in 100',9,14]].map(([t,s,a,b])=>`<h4>${t}<span>${s}</span></h4>${by.slice(a,b).map(row).join('')}`).join('')}
+
+/* what-if */
+const fs=TO.map(a=>sum(a.map(i=>D.split[i]))),ds=GN.map((_,i)=>11.4*D.alloc['2026-03'].mf[i]+5.6*D.alloc['2026-03'].ins[i]),W=GN.map((n,i)=>({n,f:fs[i]/sum(fs),d:ds[i]/sum(ds)})).sort((a,b)=>b.d-a.d);
+const X=$('next');
+function drawNext(){
+  const w=X.clientWidth,wide=w>=640,h=wide?420:450,slot=wide?30:32,lab=wide?170:112,k=wide?25:24,{f,d}=st,x0=wide?150:88,xr=w-lab,s=x=>`${sg(x)}${Math.abs(x).toFixed(2)}`;
+  const Fh=Math.abs(f)*k,Dh=Math.abs(d)*k,gap=26,bF=Math.max(Fh,38),bD=Math.max(Dh,38);let y=(h-bF-bD-gap)/2,pf=y+(bF-Fh)/2,pd=y+bF+gap+(bD-Dh)/2;const nf=pf,nd=pd;
+  const box=W.map(q=>Math.max((Math.abs(q.f*f)+Math.abs(q.d*d))*k,slot));let yr=(h-sum(box)-3*10)/2,o='',tx='';
+  W.forEach((q,i)=>{const a=q.f*f,b=q.d*d,ha=Math.abs(a)*k,hb=Math.abs(b)*k;let v=yr+(box[i]-ha-hb)/2;const c=yr+box[i]/2;
+    o+=`<path data-i="${i}" d="${rib(x0+7,pf,xr-6,v,Math.max(ha,.8))}" fill="var(--${a<0?'s':'f'})" opacity=".68"/><path data-i="${i}" d="${rib(x0+7,pd,xr-6,v+ha,Math.max(hb,.8))}" fill="var(--${b<0?'s':'d'})" opacity=".62"/><rect x="${xr-6}" y="${v}" width="6" height="${Math.max(ha+hb,1)}" rx="2" fill="#EEF3FA"/>`;
+    tx+=wide?`<text x="${xr+9}" y="${c+4.5}"><tspan class="n">${q.n}</tspan><tspan class="v" dx="7">${s(a+b)}</tspan></text>`:`<text x="${xr+8}" y="${c-2}"><tspan class="n">${q.n}</tspan><tspan class="v" x="${xr+8}" dy="15">${s(a+b)}</tspan></text>`;
+    pf+=ha;pd+=hb;yr+=box[i]+3});
+  const left=(n,v,y,H,c)=>`<rect x="${x0}" y="${y}" width="7" height="${Math.max(H,1)}" rx="2" fill="var(--${c})"/><text x="${x0-8}" y="${y+H/2-2}" text-anchor="end" class="b">${n}</text><text x="${x0-8}" y="${y+H/2+14}" text-anchor="end" class="v">${s(v)}</text>`;
+  set(X,{viewBox:`0 0 ${w} ${h}`});X.style.height=h+'px';X.innerHTML=o+left('Foreign',f,nf,Fh,f<0?'s':'f')+left('Domestic',d,nd,Dh,d<0?'s':'d')+tx;
+  const net=W.map(q=>[q.n,q.f*f+q.d*d]).sort((a,b)=>b[1]-a[1]),cr=v=>`₹${Math.abs(v).toFixed(2)}\u00a0lakh\u00a0crore`,neg=net.filter(q=>q[1]<-.005);
+  $('of').textContent=`${sg(f)}₹${Math.abs(f).toFixed(2)} lakh crore`;$('od').textContent=`${sg(d)}₹${Math.abs(d).toFixed(2)} lakh crore`;$('sf').value=f;$('sd').value=d;
+  const low=t=>t=='IT'?t:t.toLowerCase();
+  $('say').textContent=f+d<=0?`Money leaves the market overall. ${net[10][0]} lose the most, ${cr(net[10][1])}.`:`Financials would get ${cr(net.find(q=>q[0]=='Financials')[1])} net, then ${net.filter(q=>q[0]!='Financials').slice(0,2).map(q=>`${low(q[0])} ${cr(q[1])}`).join(' and ')}.`+(f<0?` Foreign selling would take ${cr(f*W[0].f)} out of financials along the way.`:'')+(neg.length?` Net losers: ${neg.map(q=>low(q[0])).join(', ')}.`:'');
+  for(const b of $('pre').children)b.setAttribute('aria-pressed',+b.dataset.f==f&&+b.dataset.d==d)}
+hint(X,e=>{const i=e.target.dataset?.i;if(i==null)return;const q=W[i];return`<b>${q.n}</b>Foreign ${sg(q.f*st.f)}₹${Math.abs(q.f*st.f).toFixed(2)} lakh crore (${(q.f*100).toFixed(0)} of every 100)<br>Domestic ${sg(q.d*st.d)}₹${Math.abs(q.d*st.d).toFixed(2)} lakh crore (${(q.d*100).toFixed(0)} of every 100)`});
+$('sf').oninput=e=>{st.f=+e.target.value;drawNext()};$('sd').oninput=e=>{st.d=+e.target.value;drawNext()};
+$('pre').onclick=e=>{const b=e.target.closest('button');if(b){st.f=+b.dataset.f;st.d=+b.dataset.d;drawNext()}};
+
+/* other signals */
+{const by=[...Array(14).keys()].sort((a,b)=>D.rank[a]-D.rank[b]),near=p=>`<small>${p==null?'':p<20?'low':p>80?'high':''}</small>`;
+$('sig').innerHTML=`<thead><tr><th>Sector</th><th>Weight</th><th>Profit</th><th>P/E</th></tr></thead><tbody class="n">${by.map(i=>`<tr><th scope="row">${G[i]}</th><td>${D.hold[2026][i].toFixed(1)}%${near(D.rng[i][2])}</td><td>${D.prof[i]==null?'no data':'+'+D.prof[i]+'%'}</td><td>${D.pe[i][0].toFixed(1)}${near(D.pe[i][1])}</td></tr>`).join('')}</tbody>`}
+
+/* tables */
+{const c=v=>`<td>${v<0?'−':''}${int(v)}</td>`;
+$('t-flow').innerHTML=`<table class="tb"><thead><tr><th class="name">₹ crore</th>${Y.map(y=>`<th>${y}</th>`).join('')}</tr></thead><tbody class="n">${G.map((g,i)=>`<tr><th class="name">${g}</th>${Y.map(y=>c(D.flow[y][i])).join('')}</tr>`).join('')}<tr><th class="name"><b>Total</b></th>${Y.map(y=>c(fii(y))).join('')}</tr></tbody></table>`;
+$('t-own').innerHTML=`<table class="tb"><thead><tr><th class="name">Year</th><th>Foreign share, %</th><th>Domestic share, %</th><th>Funds share, %</th><th>Foreign bought, ₹ crore</th><th>Domestic bought, ₹ crore</th></tr></thead><tbody class="n">${D.own.y.map((y,i)=>`<tr><th class="name">${y}</th><td>${D.own.f[i]}</td><td>${D.own.d[i]}</td><td>${D.own.m[i]}</td>${y<2010?'<td></td><td></td>':c(fii(y))+c(dii(y))}</tr>`).join('')}<tr><th class="name">Sep 2026</th><td>14.7</td><td>19.6</td><td>11.8</td><td></td><td></td></tr></tbody></table>`;
+$('grp').innerHTML='NSDL\'s sectors, old and new names, are combined like this. '+MADE.map((m,i)=>`<b>${G[i]}</b>: ${m}.`).join(' ')}
+
+const draw=()=>{drawYears();drawFlow(false);drawOwn();drawSec();drawNext()};
+const start=s=>{if(s&&s.scope)Object.assign(st,s);drawWho();drawHeat();choose(st.scope,false);drawOwn();drawSec();drawMix();drawHold();drawNext();let w=innerWidth;new ResizeObserver(()=>{if(innerWidth!=w){w=innerWidth;draw()}}).observe(document.body)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>st);
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

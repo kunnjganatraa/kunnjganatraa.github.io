@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mutual fund tracker</title>
+<meta name="claude:search" content="Interactive study page on Indian mutual funds. It names 691 funds with returns, places in their kind, size and new money, and opens a growth chart and SIP value for each. It tests ten ways of picking funds on prices from 2007 to 2025, maps fund houses by three signs, lists funds that pass on 24 December 2026, and follows Quant from last to first to last. Navy and white, with blue, teal, orange and red.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,600&display=swap">
+<style>
+/* Colour jobs: --f foreign money and buying, --s selling, --d domestic and mutual funds, --i insurers and banks */
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#0F2140);--zone:light-dark(#F3F5F8,#15294A);--ink:light-dark(#0E1B2E,#EEF3FA);--muted:light-dark(#56637A,#A9B9D1);--line:light-dark(#D8DEE8,#2C4468);--f:light-dark(#257DE0,#338CED);--s:light-dark(#C23B39,#EB6263);--d:light-dark(#009A7E,#00A888);--i:light-dark(#E0601A,#E76624);--link:light-dark(#1D4F8C,#8FB8E6);
+--m3:light-dark(#C23B39,#EE7470);--m2:light-dark(#E08E8A,#A94D52);--m1:light-dark(#F5D6D4,#5B3242);--z:light-dark(#E9EDF3,#213656);--p1:light-dark(#CFE1F8,#1F4A7D);--p2:light-dark(#7FB1EE,#2F78C8);--p3:light-dark(#1B64BE,#62ABF7);--on:light-dark(#FFFFFF,#0B1B33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.night{color-scheme:dark;--bg:#0B1B33;--zone:#132A4A;--ink:#EEF3FA;--muted:#A9B9D1;--line:#2A426A;--f:#338CED;--s:#EB6263;--d:#00A888;--i:#E76624;--link:#8FB8E6;background:var(--bg);color:var(--ink)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:4px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.08;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.05rem,5.2vw,3.2rem)}h2{font-size:clamp(1.7rem,3.8vw,2.45rem)}
+h3{font-size:1.08rem;font-weight:600;line-height:1.35;margin:36px 0 4px;text-wrap:balance}
+p{max-width:66ch;margin:.65em 0;text-wrap:pretty}
+a{color:var(--link)}svg{display:block;width:100%;overflow:visible}svg text{fill:var(--ink);font:400 13px "IBM Plex Sans",system-ui,sans-serif}
+svg .t{fill:var(--muted);font-size:12px}svg .b{font-weight:600}
+.big{font-size:1.32rem;margin-top:36px}
+.w{max-width:1120px;margin-inline:auto;padding:42px 16px}
+.small{font-size:14px;color:var(--muted);line-height:1.5}
+.n{font-variant-numeric:tabular-nums}
+button,input,summary{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--link);outline-offset:2px;border-radius:4px}
+.why{all:unset;cursor:pointer;font:inherit;color:inherit;text-decoration:underline dotted var(--link);text-decoration-thickness:2px;text-underline-offset:.16em}
+.why:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+.scroll{overflow-x:auto}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--muted);margin:0;align-items:center}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.key i.o{background:none;border:2.5px solid var(--c);border-radius:50%}.key i.r{border-radius:50%}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.seg button,.go{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:none;font-weight:500;line-height:1.25;transition:background .15s,border-color .15s}
+.seg button:hover,.go:hover{border-color:var(--link)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details{margin-top:18px;border-top:1px solid var(--line)}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500;color:var(--link)}
+table{border-collapse:collapse;width:100%;font-size:14px}th{font-weight:500;text-align:left}td{text-align:right}
+.tb th,.tb td{padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.tb thead th{color:var(--muted);text-align:right}.tb thead th:first-child{text-align:left}
+.tb .name{position:sticky;left:0;background:var(--bg)}
+[popover]{color-scheme:inherit;position:fixed;inset:auto 0 20px;margin:0 auto;width:min(460px,calc(100vw - 24px));max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:18px 20px;box-shadow:0 18px 50px rgb(5 15 32/.35);font-size:15px;line-height:1.5}
+[popover] b{display:block;margin-bottom:4px}[popover] p{margin:.4em 0}[popover]::backdrop{background:rgb(5 15 32/.35)}
+#tip{position:fixed;z-index:9;pointer-events:none;max-width:250px;padding:8px 11px;border-radius:9px;background:#EEF3FA;color:#0E1B2E;font-size:13.5px;line-height:1.4;box-shadow:0 8px 24px rgb(5 15 32/.35);opacity:0}
+#tip b{display:block}
+/* opening */
+.top .w{padding-top:26px;padding-bottom:30px}.top .date{font-size:14px;color:var(--muted);margin:0 0 20px}
+.top p.lead{font-size:1.06rem;color:#C9D6E9;margin-top:16px}
+.hero{display:grid;gap:18px 56px;margin-top:22px;align-items:center}.top h2.cap{font:600 15px/1.35 "IBM Plex Sans",sans-serif;letter-spacing:0;margin-bottom:2px}
+.facts{display:grid;gap:14px;margin:0}.facts div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center;border-top:1px solid var(--line);padding-top:12px}.facts dt{order:2;font-size:15px;line-height:1.4;color:#C9D6E9}
+.facts dd{margin:0;font:600 1.95rem/1 Newsreader,Georgia,serif;letter-spacing:-.01em;white-space:nowrap}.facts dd small{display:block;font:500 13.5px/1.3 "IBM Plex Sans",sans-serif;letter-spacing:0;margin-top:5px;color:var(--muted)}
+nav{border-bottom:1px solid var(--line);background:var(--bg)}nav .in{max-width:1120px;margin:auto;padding-inline:8px;display:flex}
+nav a{flex:none;display:flex;align-items:center;min-height:46px;padding:0 8px;text-decoration:none;font-size:15px;font-weight:500}nav a:hover{text-decoration:underline}
+.nm{all:unset;cursor:pointer;text-decoration:underline;text-decoration-color:var(--muted);text-decoration-thickness:1px;text-underline-offset:.22em;overflow-wrap:anywhere}.nm:hover{text-decoration-color:currentColor;text-decoration-thickness:2px}.nm:focus-visible{outline:3px solid var(--link);outline-offset:2px;border-radius:3px}
+#card{width:min(560px,calc(100vw - 20px));max-height:min(80vh,820px);padding:0 20px 20px}.card .top2{position:sticky;top:0;background:var(--bg);padding:12px 0 8px;display:flex;align-items:center;gap:10px;z-index:1;border-bottom:1px solid var(--line)}.card .top2 b{flex:1;margin:0;font:600 1.45rem/1.15 Newsreader,Georgia,serif}.card .top2 button{all:unset;cursor:pointer;box-sizing:border-box;min-width:44px;min-height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;font-size:20px;flex:none}.card .top2 button:focus-visible{outline:3px solid var(--link)}
+.card h4{margin-top:20px}.card .bs{display:grid;grid-template-columns:minmax(0,118px) minmax(0,1fr) 38px 74px;gap:8px;align-items:center;min-height:30px;font-size:14.5px;line-height:1.2;border-bottom:1px solid var(--line)}.card .bs>span:nth-child(n+3){text-align:right}.card .bs div{position:relative;height:9px}.card .bs i{position:absolute;inset:0 auto 0 0;background:var(--c);border-radius:0 3px 3px 0}.card .bs u{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
+:root{--lit:light-dark(#F6D9A8,#5A4522)}.night{--lit:#5A4522}
+.zone{background:var(--zone)}
+.top .date{max-width:none}.top a{color:#8FB8E6}.hero{margin-top:26px}#hq{height:300px}#hq .yr{font-size:12.5px}
+.duo{display:grid;gap:8px 56px}.duo h3{margin-top:28px}
+.bars{margin-top:10px}.bars .r{display:grid;grid-template-columns:minmax(0,128px) minmax(0,1fr);gap:10px;align-items:center;min-height:36px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.2}
+.bars small{display:block;color:var(--muted);font-size:13px;margin-top:1px}.bars .x{position:relative;height:16px}.bars .x::before{content:"";position:absolute;left:var(--o);top:-10px;bottom:-10px;width:1px;background:var(--muted)}.bars .x i{position:absolute;top:0;bottom:0;background:var(--c);border-radius:2px}.bars .x b{position:absolute;top:50%;transform:translateY(-50%);font-weight:500;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+ol.top{list-style:none;padding:0;margin:8px 0 0;background:none}ol.top li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.3}ol.top li span:last-child{font-variant-numeric:tabular-nums;font-weight:500}ol.top small{color:var(--muted);font-size:13.5px;display:block}
+.gl{margin-top:8px}
+.nm{padding-block:2px}
+.ctl{display:grid;gap:12px;margin-top:18px}.ctl label{font-weight:500;font-size:15px}.ctl input,.ctl select{display:block;width:100%;min-height:46px;margin-top:6px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:400 16px "IBM Plex Sans",system-ui,sans-serif}.ctl input::placeholder{color:var(--muted)}
+.ft{table-layout:fixed;margin-top:6px;font-size:15px}.ft th,.ft td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.25;font-variant-numeric:tabular-nums}.ft thead th{color:var(--muted);font-size:13.5px;text-align:right;vertical-align:bottom;padding-block:4px 7px}.ft th:first-child{width:46%;text-align:left;padding-left:0;font-weight:400}.ft td:last-child,.ft th:last-child{padding-right:0}.ft small{display:block;color:var(--muted);font-size:13px;margin-top:2px}.ft .wide{display:none}.ft [aria-sort]{color:var(--ink);font-weight:600}
+.st th:first-child{width:44%}.st td:nth-child(2){text-align:center}.st th:nth-child(2){text-align:center}
+.up{color:light-dark(#00705C,#33C7A9)}.dn{color:light-dark(#B0302E,#F08482)}
+.sig{display:inline-flex;gap:4px}.sig i{width:13px;height:13px;border-radius:50%;border:2px solid var(--muted)}.sig i.on{background:var(--i);border-color:var(--i)}
+.rl{margin-top:14px}.rl button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 74px;gap:3px 12px;width:100%;min-height:54px;padding:7px 8px 9px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.25;align-items:center}
+.rl button:hover{background:var(--zone)}.rl button[aria-pressed=true]{background:var(--zone);box-shadow:inset 4px 0 0 var(--f)}.rl button:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
+.rl span:nth-child(2){text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}.rl span:nth-child(2) b{color:var(--ink)}
+.rl .tk{grid-column:1/-1;position:relative;height:16px}.rl .tk::before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:var(--line)}.rl .tk::after{content:"";position:absolute;left:40%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--muted)}
+.rl .tk i{position:absolute;z-index:1;top:1px;width:14px;height:14px;margin-left:-7px;border-radius:50%}.rl .tk i.o{border:2.5px solid var(--muted);background:var(--bg)}.rl .tk i.r{background:var(--f)}.rl .tk u{position:absolute;top:7px;height:2px;background:var(--muted)}
+#ry svg{height:150px;margin-top:10px}
+.sg{counter-reset:s;list-style:none;padding:0;margin:18px 0 0;display:grid;gap:14px 32px}.sg li{border-top:3px solid var(--i);padding-top:9px;line-height:1.45}.sg b{display:block}
+.dots4{display:grid;grid-template-columns:1fr 1fr;gap:22px 20px;margin:14px 0 6px}.dots4 h4{margin:0 0 8px;font-size:15px;line-height:1.3;font-weight:600;min-height:2.6em;display:flex;align-items:flex-end}.dots4 .g{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:230px}.dots4 .g i{aspect-ratio:1;border-radius:50%;background:var(--c)}.dots4 p{margin:8px 0 0;font-size:14px;line-height:1.4}
+#ep{height:230px;margin-top:14px}
+.chk{padding-left:0;list-style:none;counter-reset:c;margin:20px 0;display:grid;gap:18px 48px}.chk li{counter-increment:c;position:relative;padding-left:44px;line-height:1.5}.chk li::before{content:counter(c);position:absolute;left:0;top:1px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px}.chk b{display:block}
+.mp{align-items:start}#hm{height:360px;margin-top:10px}#hm circle{cursor:pointer}.say .big{font:600 1.45rem/1.25 Newsreader,Georgia,serif;margin-top:28px}
+#qg{height:280px;margin-top:10px}
+.fx{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:16px 40px}.fx li{border-top:1px solid var(--line);padding-top:12px;line-height:1.5}.fx b{display:block;font:600 1.7rem/1.1 Newsreader,Georgia,serif;margin-bottom:4px}
+.src li{margin:.4em 0;max-width:80ch}.src{padding-left:20px}
+#stt td:nth-child(2),#stt th:nth-child(2){text-align:right}
+.card .seg{margin:12px 0 6px}.card .seg button{min-height:40px;padding:6px 14px;font-size:14.5px}#cg{height:210px}.yrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:4px;margin-top:8px}.yrs div{background:var(--c);color:var(--k);border-radius:6px;padding:5px 4px 6px;text-align:center;font-size:13px;line-height:1.25}.yrs b{display:block;font-size:14px;margin:0;font-weight:600}
+.card .sn{display:grid;grid-template-columns:16px minmax(0,1fr);gap:4px 9px;margin-top:8px;font-size:15px;line-height:1.4;align-items:start}.card .sn i{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted);margin-top:3px}.card .sn i.on{background:var(--i);border-color:var(--i)}
+.card .hb{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr) 42px;gap:8px;align-items:center;min-height:28px;font-size:14.5px;line-height:1.2}.card .hb i{height:9px;background:var(--d);border-radius:0 3px 3px 0}.card .hb span:last-child{text-align:right}
+@media(min-width:640px){.w{padding-inline:28px}nav .in{padding-inline:18px}.ctl{grid-template-columns:1.4fr 1fr;max-width:760px}.rl button{grid-template-columns:minmax(0,300px) minmax(0,1fr) 80px;min-height:46px;padding-block:6px}.rl .tk{grid-column:2;grid-row:1}.rl span:nth-child(2){grid-column:3}.bars .r{grid-template-columns:170px minmax(0,1fr)}.sg{grid-template-columns:repeat(3,1fr)}.dots4{grid-template-columns:repeat(4,1fr);gap:20px 28px}.chk{grid-template-columns:1fr 1fr}.fx{grid-template-columns:1fr 1fr}}
+@media(min-width:900px){html{scroll-padding-top:64px}nav{position:sticky;top:0;z-index:5}.hero{grid-template-columns:1.6fr 1fr}.duo{grid-template-columns:1fr 1fr}.mp{grid-template-columns:1.5fr 1fr}#hm{height:440px}#hq{height:330px}#ep{height:270px}.w{padding-block:64px}.top .w{padding-top:34px;padding-bottom:44px}.ft .wide{display:table-cell}.ft:not(.st) th:first-child{width:38%}.fx{grid-template-columns:repeat(3,1fr)}#qg{height:340px}}
+.card h4{font-size:15px;font-weight:600;line-height:1.35;margin:20px 0 0}
+.ft small{white-space:nowrap}.ft th small{white-space:normal}.ft td{padding-inline:2px}
+.rl .ax{display:grid;padding:2px 8px 0;font-size:13px;color:var(--muted)}.rl .ax span{position:relative;height:18px}.rl .ax i{position:absolute;font-style:normal;transform:translateX(-50%)}.rl .ax i:first-child{transform:none}
+@media(min-width:640px){.rl .ax{grid-template-columns:minmax(0,300px) minmax(0,1fr) 80px;gap:12px}.rl .ax span{grid-column:2}}
+.yrs{margin-top:4px}
+</style>
+<meta name="robots" content="noindex"></head>
+<body>
+<header class="night top"><div class="w">
+<p class="date">Fund prices to 24 December 2026. Study material, not advice. Sister page: <a href="../sector/index.html">Sector money map</a>.</p>
+<h1>How do you spot the next Quant?</h1>
+<p class="lead">Quant's funds were near last in 2019, near the top from 2020 to 2022, and near last again in 2024. This page names 691 funds, shows where savers' money is going, and tests ten ways of picking a fund on 19 years of prices.</p>
+<div class="hero">
+<div><h2 class="cap">Where Quant's seven older funds placed in their kind, year by year</h2><svg id="hq" role="img" aria-label="Quant's funds were near the bottom of their kinds in 2019, at the top from 2020 to 2022, in the middle in 2023 and near the bottom in 2024 and 2025"></svg></div>
+<dl class="facts">
+<div><dt>of new money in a year went to funds already in the best quarter over three years</dt><dd>83%</dd></div>
+<div><dt>of such three-year stars beat the average fund of their kind the next year. That is a coin flip.</dt><dd>50<small>in 100</small></dd></div>
+<div><dt>had an exceptional year when two signs were lit: strong now, and unlike its peers. For any fund it is 1 in 22.</dt><dd>1 in 8</dd></div>
+</dl></div>
+</div></header>
+<nav aria-label="Sections"><div class="in scroll"><a href="#money">Money</a><a href="#funds">Funds</a><a href="#test">Test</a><a href="#signs">Signs</a><a href="#rules">Checklist</a><a href="#today">Today</a><a href="#quant">Quant</a><a href="#limits">Limits</a></div></nav>
+<main>
+
+<section id="money"><div class="w">
+<h2>Savers follow three-year stars</h2>
+<p>Salaried money comes in through SIPs, and it is steady: ₹31,965 crore in November 2026, against ₹32,160 crore in October. One-time money is not. All share funds together took in ₹32,994 crore in October and only ₹6,929 crore in November.</p>
+<div class="duo">
+<div><h3>Kinds of fund: money in, July to November 2026</h3><p class="small">₹ crore, after withdrawals. ₹1,32,256 crore in all.</p><div class="bars" id="kf"></div></div>
+<div><h3>A year of new money, sorted by three-year place</h3><p class="small">211 funds, placed in their kind by three-year return in September 2025. The bar is the new money each group got over the next year, as a share of its size.</p><div class="bars" id="ch"></div>
+<p>The best quarter took 83% of the new money. The test below shows what that habit has been worth.</p></div>
+</div>
+<div class="duo gl">
+<div><h3>Gained the most new money in a year</h3><ol class="top" id="g1"></ol></div>
+<div><h3>Lost the most</h3><ol class="top" id="g2"></ol></div>
+</div>
+<p class="small">₹ crore, estimated: the change in a fund's average size from July to September 2025 to the same months of 2026, less what it earned in between. Tap any name for its full record.</p>
+</div></section>
+
+<section id="funds" class="zone"><div class="w">
+<h2>Every fund, by name</h2>
+<p>691 open share funds, sector funds and mixed funds. Returns are for direct plans, a year. The small number is the fund's place among open funds of its kind.</p>
+<div class="ctl"><label for="q">Find a fund or fund house<input id="q" type="search" placeholder="Try Parag Parikh, or Axis" autocomplete="off"></label><label for="kd">Kind of fund<select id="kd"></select></label></div>
+<div class="seg" id="so" role="group" aria-label="Sort by"><button data-s="1">1 year</button><button data-s="3">3 years</button><button data-s="5">5 years</button><button data-s="a">Size</button><button data-s="m">New money</button></div>
+<table class="ft"><thead><tr><th>Fund</th><th>1 year</th><th>3 years</th><th>5 years</th><th class="wide">Size, ₹ crore</th><th class="wide">New money</th></tr></thead><tbody id="fl"></tbody></table>
+<p class="small" id="fc" role="status"></p><button class="go" id="fm">Show 25 more</button>
+</div></section>
+
+<section id="test"><div class="w">
+<h2>Ten ways to pick a fund, tested</h2>
+<p>Every month from 2007 to 2025, each rule picked funds inside each kind. The score is how many of 100 picks beat the average fund of their kind over the next 12 months. Closed funds are counted. 50 is a coin flip.</p>
+<p class="key"><span><i class="o" style="--c:var(--muted)"></i>2007 to 2013</span><span><i class="r" style="--c:var(--f)"></i>2014 to 2025</span><span>Tap a rule to see its years</span></p>
+<div class="rl" id="rl"></div>
+<div class="sec" id="ry" aria-live="polite"></div>
+<p>The long record is the rule most savers use, and it stopped working. Funds with the best three years beat their kind 56 times in 100 before 2014 and 50 times since. Five-year stars did worse than a coin flip.</p>
+<p>Strength over the last 3 to 12 months kept its edge through both periods. The edge is small, about 1 point a year. It works the other way too: the weakest quarter beat its kind only 42 times in 100.</p>
+</div></section>
+
+<section id="signs" class="zone"><div class="w">
+<h2>What a star looks like before it shines</h2>
+<p>Three signs lit up at Quant in May and June 2020, before most of its run.</p>
+<ol class="sg">
+<li><b>Strong now</b>Add up the fund's places over 3, 6 and 12 months. The total is in the best quarter of its kind.</li>
+<li><b>Own bets</b>Its monthly returns stray from the average of its kind more than three in four others do. Its portfolio is unlike its peers'.</li>
+<li><b>Sister funds strong</b>Other funds of the same house are strong as well, so one idea is working across the house.</li>
+</ol>
+<h3>The next 12 months for 100 such funds, 2014 to 2025</h3>
+<p class="key" id="dk"></p>
+<div class="dots4" id="dg"></div>
+<p>Own bets cut both ways. Strong funds with their own bets had an exceptional year 12 times in 100 and a terrible one 7 times. When such a fund is weak, terrible years rise to 11 in 100. Without Quant in the count the picture holds: 11 exceptional, 6 terrible. In 2007 to 2013 the trade was worse: 10 exceptional, 9 terrible.</p>
+<h3>When a whole house lights up</h3>
+<p>Quant's case was bigger than one fund: all seven of its funds lit together. Since 2007 there have been 37 finished cases of three or more funds of one house with all three signs. Each bar is how far those funds beat or trailed their kinds over the next 12 months.</p>
+<svg id="ep" role="img" aria-label="37 cases by date. 22 finished ahead of their kinds, 15 behind. Quant in 2020 is the tallest bar at 31 points"></svg>
+<p>22 of the 37 finished ahead, by 2.4 points on average. Five were big, at 10 points or more: Axis in 2018, Quant in 2020 and 2023, and JM Financial and Motilal Oswal in 2023. That is about 1 case in 7.</p>
+<details><summary>14 past stars, before and after</summary>
+<p>Since 2014, 68 funds have beaten their kind by 10 points a year for two years. The year before the run, 40 of the 53 with a record sat in the lower half of their kind. In the two years after it, 20 of 65 stayed in the best quarter and 20 fell to the worst. The runs are picked with hindsight, so they tend to start after a weak spell.</p>
+<table class="ft st" id="stt"></table></details>
+</div></section>
+
+<section id="rules"><div class="w">
+<h2>The checklist that came out of the tests</h2>
+<ol class="chk">
+<li><b>Take the direct plan</b>It beat the regular plan of the same fund by 1.1 points a year over five years, and by at least 0.6 in all 114 funds checked. No other step here is this certain. Regular plans still hold about 70% of the money in these funds.</li>
+<li><b>Keep an index fund as the yardstick</b>Over ten years, 74 of 100 large-cap funds and 82 of 100 mid and small-cap funds trailed their index, by S&P's count.</li>
+<li><b>Compare inside one kind</b>About a third of the gap between funds in a year comes from the kind, such as large-cap or small-cap. Last year's best kind is a poor guide: it tended to lead again after 2014 and to lag before.</li>
+<li><b>Look for strength now</b>Best quarter of its kind over 3, 6 and 12 months together. Any fund comparison site shows all three.</li>
+<li><b>See how far it strays from its peers</b>Close to them means a steadier edge. Far from them means bigger swings, up and down.</li>
+<li><b>Look at the sister funds</b>If the whole house is strong, more than one manager's luck is at work.</li>
+<li><b>Write down the exit</b>When the fund falls to the weakest quarter over 3, 6 and 12 months, the reason for picking it has gone.</li>
+<li><b>Turn new money first, sell last</b><span id="tx"></span></li>
+</ol>
+<p><b>Dropped after the test:</b> three-year and five-year stars, steady records, smallest falls, and last year's losers.</p>
+<p><b>Worth watching, too short to test:</b> small size and a new manager. In the one year with size data, to September 2026, the smallest third of funds above ₹300 crore finished ahead of 62 in 100 of their kind on average, and the largest third ahead of 38.</p>
+</div></section>
+
+<section id="today" class="zone"><div class="w">
+<h2>What the signs show on 24 December 2026</h2>
+<div class="duo mp"><div><h3>Fund houses today, and Quant in June 2020</h3><p class="small">Houses with four or more share funds. Each dot is the average of its funds. Tap one.</p><svg id="hm" role="img" aria-label="Map of 34 fund houses. Invesco today is at the top right, next to where Quant was in June 2020. Quant today is at the top left"></svg></div>
+<div class="say"><p class="big"><b>Invesco</b> sits where Quant sat in June 2020.</p><p>Seven of its nine funds have all three signs. On the record above, a case like this ends ahead of its kind about 6 times in 10, and by 10 points or more about 1 time in 7.</p><p><b>Quant</b> has moved to the opposite corner. Its bets are as unusual as ever, and seven of its nine funds are now in the weakest quarter.</p><p><b>Axis</b> is the strongest of the steady houses: eight of nine funds are strong, and close to their peers.</p><p><b>Two more to watch.</b> Taurus has all three signs on three of its four small funds. Motilal Oswal has them on two of eight, down from five in October.</p></div></div>
+<h3>Funds to study</h3>
+<div class="seg" id="ls" role="group" aria-label="List"></div>
+<p id="lt"></p>
+<table class="ft st"><thead><tr><th>Fund</th><th>Signs</th><th>1 year</th><th>Its kind</th></tr></thead><tbody id="ll"></tbody></table>
+<button class="go" id="lm"></button>
+<p class="small">Funds under ₹100 crore are left out. A fund on a list passes a test. It is not a call to buy or sell.</p>
+</div></section>
+
+<section id="quant"><div class="w">
+<h2>Would this have caught Quant?</h2>
+<p>Not in 2019. Its funds were last or close to it, and no rule built on past returns would have picked them. The signs lit in May and June 2020, two to three months after the market's low. Most of the run was still ahead.</p>
+<h3>₹1 lakh in Quant Small Cap from January 2019, and in the average small-cap fund</h3>
+<p class="key"><span><i style="--c:var(--f)"></i>Quant Small Cap</span><span><i style="--c:var(--muted)"></i>Average small-cap fund</span><span><i style="--c:var(--lit)"></i>Three or more Quant funds lit</span></p>
+<svg id="qg" role="img" aria-label="Quant Small Cap against the average small-cap fund from January 2019 to December 2026, with the months when the signs were lit shaded"></svg>
+<ul class="fx">
+<li><b>+186%</b>in the year after 30 June 2020, when all seven funds were lit. The average small-cap fund doubled.</li>
+<li><b>29 of 55</b>points a year were the wave. From 2020 to 2022 small-cap funds as a group made 29% a year, and Quant Small Cap made 55%.</li>
+<li><b>₹130 crore</b>was all the house managed in March 2020. It had ₹1 lakh crore by August 2024, a month after the signs went out. Most savers arrived after the best years.</li>
+<li><b>+7%</b>since the end of June 2024, just before the signs went out. The average small-cap fund made 18%. SEBI had searched Quant's offices that month over suspected front-running; Quant said it was cooperating.</li>
+<li><b>May 2020</b>is also when a new manager took over Quant Small Cap. The house itself had changed owners in 2018. A new team is worth looking for, though no data here could test it.</li>
+<li><b>1 of 5</b>The signs can misfire. Five Quant funds lit up again in April 2026. By 24 December, one of the five was ahead of its kind.</li>
+</ul>
+</div></section>
+
+<section id="limits" class="zone"><div class="w">
+<h2>What this can't tell you</h2>
+<ul class="src">
+<li>The edge is small, and part of it may be luck. Ten rules are shown here; about thirty were tried.</li>
+<li>Results are against the average fund of the same kind, before tax and exit load. They are not against an index fund.</li>
+<li>Kinds follow the labels funds carry today. SEBI set these in 2018, so earlier years are a best fit. Closed funds are placed with the group they moved with.</li>
+<li>2007 to 2013 uses regular plans and 241 funds, because direct plans began in 2013. 2014 to 2025 uses direct plans and 415 funds.</li>
+<li>Quant Small Cap and Quant Mid Cap moved like bond funds in earlier years. Their records here start in January 2019 and October 2017.</li>
+<li>Two funds of one house often own the same shares, so the 37 house cases are fewer separate bets than they look.</li>
+<li>Holdings are shown for 12 fund houses, from their own files for 30 September 2026.</li>
+</ul>
+<h3>Sources</h3>
+<ul class="src">
+<li>Prices: <a href="https://www.mfapi.in/">mfapi.in</a>, which carries AMFI's daily fund prices, read on 25 December 2026. Returns, places and tests are worked out from them.</li>
+<li>Fund sizes: <a href="https://www.amfiindia.com/aum-data/average-aum">AMFI average AUM</a>, July to September 2025 and 2026. AMFI allows personal, non-commercial use.</li>
+<li>Money by kind and SIPs: <a href="https://www.amfiindia.com/uploads/AMFI_Monthly_Note_Nov2026_de9a67eb76.pdf">AMFI monthly note, November 2026</a></li>
+<li>Funds against their index: <a href="https://www.spglobal.com/spdji/en/documents/spiva/spiva-india-scorecard-mid-year-2026.pdf">S&P SPIVA India, mid-year 2026</a></li>
+<li>Quant's size: <a href="https://www.businesstoday.in/personal-finance/investment/story/is-quant-mutual-fund-the-real-winner-of-the-bull-market-financial-planner-notes-why-the-fund-stands-out-469700-2025-03-27">Business Today</a>. New owner: <a href="https://www.kotaksecurities.com/mutual-funds/amc/quant-mutual-fund">Kotak Securities</a>. New manager: <a href="https://indmoney.com/mutual-funds/scheme/611/quant-small-cap-fund-growth-option-direct-plan">INDmoney</a>. SEBI search and Quant's reply: <a href="https://www.outlookbusiness.com/markets/quant-mutual-fund-addresses-investor-concerns-amidst-sebis-front-running-probe">Outlook Business</a></li>
+<li>Tax on share funds, 2026-27: <a href="https://www.tatamutualfund.com/blogs/post-budget-2026-new-tax-map-equity-investors">Tata Mutual Fund</a></li>
+<li>Holdings: the 12 houses' own files, listed on the <a href="../sector/index.html">Sector money map</a></li>
+</ul>
+</div></section>
+</main>
+<div popover id="card" class="card" role="dialog" aria-label="Fund record"></div>
+<div id="tip" role="status"></div>
+<script>
+{
+const D={"rules":[["Strong now, close to its peers",61.9,55.3,[[2007,1.5],[2008,4.2],[2009,2.5],[2010,3.0],[2011,0.5],[2012,2.2],[2013,-1.3],[2014,3.0],[2015,0.6],[2016,0.9],[2017,1.1],[2018,0.5],[2019,1.3],[2020,-1.9],[2021,0.1],[2022,0.5],[2023,2.0],[2024,0.3],[2025,-0.2]],1513,3271],["Strong now, own bets",48.5,56.8,[[2007,2.6],[2008,-4.1],[2009,-1.8],[2010,3.1],[2011,2.2],[2012,-0.6],[2013,-3.9],[2014,4.0],[2015,1.5],[2016,0.8],[2017,-1.3],[2018,-0.1],[2019,-0.4],[2020,6.7],[2021,4.4],[2022,2.3],[2023,2.9],[2024,-3.2],[2025,0.3]],691,2285],["Strong over the last 3, 6 and 12 months",55.8,55.4,[[2007,-0.3],[2008,0.9],[2009,1.6],[2010,2.9],[2011,1.0],[2012,1.2],[2013,-2.0],[2014,3.4],[2015,1.0],[2016,0.9],[2017,-0.1],[2018,0.3],[2019,0.5],[2020,1.3],[2021,1.7],[2022,1.4],[2023,3.2],[2024,-1.0],[2025,-0.2]],3059,7384],["Best over the last 1 year",54.8,53.9,[[2007,0.5],[2008,-0.5],[2009,0.1],[2010,2.3],[2011,1.4],[2012,1.6],[2013,-2.4],[2014,1.8],[2015,1.1],[2016,0.7],[2017,-0.4],[2018,0.0],[2019,0.2],[2020,0.1],[2021,2.8],[2022,1.0],[2023,3.8],[2024,-1.3],[2025,-0.9]],3052,7388],["Sister funds best over the last 1 year",57.8,50.5,[[2007,-0.1],[2008,3.1],[2009,4.0],[2010,3.1],[2011,0.9],[2012,1.5],[2013,-1.4],[2014,-2.3],[2015,0.7],[2016,-0.4],[2017,-0.5],[2018,0.8],[2019,0.5],[2020,1.2],[2021,2.7],[2022,1.4],[2023,2.8],[2024,-2.0],[2025,-0.8]],2830,6837],["Best over the last 3 years",56.3,49.7,[[2009,1.6],[2010,2.7],[2011,1.1],[2012,0.4],[2013,-0.8],[2016,0.8],[2017,-0.2],[2018,-0.8],[2019,0.6],[2020,0.1],[2021,0.5],[2022,-0.1],[2023,1.9],[2024,-0.7],[2025,-0.1]],1782,5381],["Worst last year, due a comeback",42.5,45.3,[[2007,1.0],[2008,-0.9],[2009,-0.1],[2010,-2.8],[2011,-1.8],[2012,-2.4],[2013,4.8],[2014,-1.7],[2015,-0.9],[2016,-1.0],[2017,0.5],[2018,-0.5],[2019,-1.1],[2020,2.5],[2021,-1.8],[2022,-0.9],[2023,-3.6],[2024,0.4],[2025,0.9]],3052,7388],["Steady high place for 3 years",53.8,45.3,[[2010,2.4],[2011,0.8],[2012,0.1],[2013,0.7],[2016,1.8],[2017,-0.1],[2018,-1.1],[2019,-0.8],[2020,-1.3],[2021,-0.8],[2022,-0.3],[2023,0.9],[2024,-0.9],[2025,-0.6]],1300,4614],["Best over the last 5 years",54.5,45.1,[[2011,-0.1],[2012,0.3],[2013,3.9],[2018,-1.2],[2019,0.9],[2020,0.5],[2021,0.2],[2022,-0.9],[2023,0.4],[2024,-0.9],[2025,-0.8]],775,3855],["Smallest falls in 3 years",53.7,42.3,[[2009,-2.9],[2010,2.7],[2011,0.6],[2012,1.8],[2013,-2.1],[2016,-1.7],[2017,0.9],[2018,0.7],[2019,-0.5],[2020,-3.5],[2021,-1.0],[2022,-1.8],[2023,-0.7],[2024,0.5],[2025,-1.8]],1782,5381]],"odds":{"Strong now":[7384,337,55.4,7.0,4.2,1.0],"Strong + own bets":[2285,205,56.8,12.4,7.0,1.6],"Strong + own bets + sister funds strong":[1041,146,57.2,13.2,7.2,2.0],"Strong + close to peers":[3271,280,55.3,3.5,2.4,0.6],"Weak now":[7377,338,42.2,4.0,6.6,-1.0],"Weak + own bets":[2144,212,44.5,6.9,11.0,-0.7],"Own bets only":[7388,270,50.7,9.1,8.5,0.5],"All":[30306,368,48.3,4.5,4.7,-0.1]},"odds0":{"Strong now":[3059,202,55.8,7.1,3.9,0.9],"Strong + own bets":[691,116,48.5,9.8,8.5,-0.7],"Strong + own bets + sister funds strong":[275,70,54.2,8.4,6.2,-0.3],"Strong + close to peers":[1513,156,61.9,7.0,2.4,1.8],"Weak now":[3062,212,40.4,4.8,10.4,-1.0],"Weak + own bets":[1148,117,34.9,6.2,20.6,-3.1],"Own bets only":[3052,175,41.0,7.0,13.3,-1.7],"All":[12537,229,49.3,5.3,5.2,0.3]},"oddsq":{"Strong now":[7009,328,55.1,6.2,3.8,0.8],"Strong + own bets":[1949,196,56.0,10.6,6.1,1.0],"Strong + own bets + sister funds strong":[807,137,56.1,11.0,5.1,1.1],"Strong + close to peers":[3263,279,55.3,3.5,2.4,0.6],"Weak now":[7147,329,41.7,3.6,6.5,-1.1],"Weak + own bets":[1949,203,43.4,5.7,11.1,-1.1],"Own bets only":[6579,261,49.3,7.5,8.2,-0.1],"All":[29359,359,47.9,4.0,4.6,-0.3]},"worth":[10.9,-10.6],"house":[["Invesco",95,79,9,7,9,0],["Axis",91,38,9,0,8,0],["Helios",83,59,4,1,3,0],["WhiteOak",79,31,6,0,4,0],["PGIM India",78,24,7,0,5,0],["Taurus",75,87,4,3,3,0],["Union",73,16,9,0,5,0],["Groww",68,39,4,0,1,0],["Motilal Oswal",67,84,8,2,4,0],["Samco",67,96,5,0,2,0],["Canara Robeco",66,37,9,0,3,1],["Bajaj Finserv",64,34,6,0,2,0],["LIC",61,69,10,0,4,2],["HSBC",59,62,9,0,2,1],["Bandhan",55,41,9,0,3,1],["HDFC",55,48,10,0,4,4],["Aditya Birla SL",48,31,10,0,0,2],["Bank of India",47,69,7,0,0,0],["Baroda BNP",47,39,10,0,1,2],["ITI",47,61,9,0,3,3],["Mirae Asset",46,24,8,0,0,0],["DSP",46,56,9,0,1,1],["Edelweiss",42,33,8,0,0,1],["Kotak",42,38,9,0,2,3],["UTI",42,34,9,0,1,3],["JM Financial",41,56,8,0,0,3],["Mahindra Manulife",40,43,9,0,1,4],["Franklin",35,58,10,0,1,4],["SBI",31,45,10,0,1,4],["ICICI Prudential",30,52,11,0,0,6],["Nippon India",28,28,9,0,0,4],["Tata",27,55,10,0,0,5],["Sundaram",21,42,11,0,0,6],["Quant",15,94,9,0,0,7]],"ghost":[["Quant, June 2020",92,96,7,7,7,0]],"lit":[["Sundaram","2007-10","2007-11",4,5,0.2],["DBS Chola","2009-05","2009-06",3,7,-4.2],["Canara Robeco","2011-06","2012-06",4,4,6.4],["Invesco","2011-11","2011-11",3,7,-0.7],["ICICI Prudential","2012-02","2012-02",3,7,1.1],["JM Financial","2012-11","2012-11",3,5,-3.9],["Edelweiss","2013-05","2013-05",3,3,-10.0],["ICICI Prudential","2013-12","2013-12",3,7,0.9],["HSBC","2014-03","2014-04",3,6,-2.7],["Nippon India","2014-09","2014-11",4,8,-1.3],["Quant","2014-09","2014-09",3,5,3.0],["BNP Paribas","2015-07","2015-07",3,4,-2.4],["Quant","2015-11","2016-01",4,5,8.4],["Motilal Oswal","2016-02","2016-02",3,4,4.0],["HDFC","2016-12","2017-01",4,10,-0.1],["JM Financial","2017-04","2017-08",4,5,-3.6],["Aditya Birla SL","2017-10","2017-10",4,11,1.3],["HDFC","2018-09","2018-09",3,9,-3.1],["Axis","2018-11","2020-05",6,6,11.7],["JM Financial","2019-10","2019-10",4,5,-7.8],["Motilal Oswal","2019-10","2019-10",3,4,-7.3],["Quant","2020-05","2023-01",8,7,31.4],["Franklin","2021-01","2021-06",6,8,4.3],["Nippon India","2021-02","2021-04",4,8,0.4],["HDFC","2021-06","2021-06",3,9,6.2],["Axis","2021-08","2021-08",3,7,-6.8],["HDFC","2022-01","2022-10",4,9,8.5],["Nippon India","2022-01","2022-01",3,8,6.1],["ICICI Prudential","2022-05","2022-07",4,9,0.9],["JM Financial","2023-08","2024-09",6,5,10.7],["Quant","2023-08","2024-06",9,9,11.9],["Motilal Oswal","2023-10","2025-07",4,5,19.7],["Bank of India","2023-11","2024-01",3,5,4.4],["HSBC","2024-12","2024-12",3,10,-4.0],["Invesco","2025-01","2025-01",4,9,-1.3],["ICICI Prudential","2025-02","2025-02",4,11,0.4],["HSBC","2025-08","2025-09",4,10,6.1],["Bank of India","2026-02","2026-06",3,6,null],["Quant","2026-04","2026-09",7,9,null],["HSBC","2026-05","2026-05",3,9,null],["Invesco","2026-06","2026-12",7,9,null],["Motilal Oswal","2026-08","2026-10",5,8,null],["ITI","2026-09","2026-09",3,9,null],["Taurus","2026-09","2026-12",4,4,null]],"q":{"r":[-502,-354,702,-571,-314,-335,-1185,-574,404,361,25,-123,1056,-702,-2670,1611,-50,1725,2344,900,845,234,692,808,199,1146,434,1515,1150,864,1040,-510,678,127,-232,471,290,-913,639,150,-855,-554,870,583,134,271,455,184,-131,-295,-26,710,343,538,840,415,144,-289,1051,802,1109,65,-292,994,-40,615,407,62,144,-423,13,-390,-722,-1061,676,322,629,412,-175,-353,129,427,-139,-121,-740,84,-716,1690,444,553,-6,341,-112,-576,381,-51],"a":[-396,-119,951,-223,282,-263,-910,-26,589,274,-14,84,762,-400,-2853,1129,-209,1082,584,1062,390,10,1217,716,21,1109,269,409,904,557,731,4,486,93,59,413,-108,-694,514,19,-598,-380,894,525,57,115,99,-179,-114,-129,-28,462,601,579,521,396,142,-158,884,432,405,-71,-184,803,66,918,480,203,225,-332,46,22,-915,-1183,779,171,838,435,-133,-287,83,389,-167,-133,-435,159,-931,1555,243,523,106,459,-236,-588,740,-2],"lit":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,7,7,5,5,5,1,6,6,1,2,6,6,6,6,3,4,0,0,0,0,4,7,6,5,2,1,5,1,0,6,8,6,0,0,0,0,0,0,4,5,0,6,7,9,9,9,9,8,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,7,7,6,0,4,2,0,0],"own":[0,0,0,0,0,0,0,0,0,0,0,-1,-1,-1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,0,0,-1,-1,-1,0,0,1,1,1,1,0,1,1,0,1,1,1,0,0,1,1,1,1,1,1,0,0,-1,0,0,-1,-1,-1,-1,0,0,-1,0,-1,-1,-1,0,0,0,-1,-1,-1,0,0,0,0,0,0,0,0,-1]},"qp":[["Small Cap",[22,22,1,23,1,26,1,24,6,24,21,28,11,30,19,34]],["Mid Cap",[2,22,22,23,2,24,4,25,1,23,17,28,28,29,28,29,29,31]],["Flexi Cap",[1,20,12,22,5,22,2,23,21,22,25,25,1,24,1,26,2,29,12,32,29,38,21,38,22,43]],["Multi Cap",[2,8,1,8,7,8,5,8,2,9,8,9,1,11,1,11,2,12,15,16,23,23,27,29,16,32]],["ELSS Tax Saver",[4,30,2,31,3,33,25,36,15,37,34,37,1,38,1,38,2,35,12,38,38,40,12,40,2,39]],["Large & Mid Cap",[4,18,1,19,3,21,19,22,15,22,21,23,1,26,15,28,1,26,7,26,20,27,29,31,8,33]],["Focused",[3,13,1,14,7,14,8,14,10,15,15,16,3,20,7,23,2,22,11,25,26,27,20,28,13,28]]],"tax":[["The average fund",14.0,12.3,13.0],["Strong now, switched every December",14.5,12.7,13.5],["Weak now, switched every December",13.3,11.7,12.4],["Nifty 50 index fund",10.8,null,9.9]],"stars":[[119212,"DSP Small Cap Fund",5,"2014-06","2016-06",33.2,17.7,[5,12],[13,16]],[129220,"L&T Emerging Businesses Fund",5,"2016-04","2018-04",41.6,27.8,[8,16],[12,16]],[125354,"Axis Small Cap Fund",5,"2018-01","2020-01",12.5,-5.3,[15,16],[18,22]],[119351,"Bank of India ELSS Tax Saver Fund",8,"2019-07","2021-07",42.3,25.3,[38,38],[28,34]],[125307,"PGIM India Midcap Fund",4,"2019-08","2021-08",62.2,38.2,[23,23],[20,22]],[122639,"Parag Parikh Flexi Cap Fund",2,"2019-12","2021-12",40.1,25.3,[5,25],[17,28]],[120828,"Quant Small Cap Fund",5,"2020-03","2022-03",111.1,68.6,[22,24],[1,22]],[118481,"Bandhan Value Fund",7,"2020-03","2022-03",73.6,49.9,[18,18],[13,21]],[146130,"Canara Robeco Small Cap Fund",5,"2020-03","2022-03",84.1,68.6,[13,24],[18,22]],[119835,"SBI Contra Fund",7,"2020-05","2022-05",56.0,38.3,[12,18],[4,21]],[118950,"HDFC Focused Fund",6,"2020-11","2022-11",38.2,22.8,[19,19],[4,25]],[120492,"JM Flexi Cap Fund",2,"2022-07","2024-07",45.9,30.4,[2,27],[36,38]],[133386,"Motilal Oswal ELSS Tax Saver Fund",8,"2022-12","2024-12",44.0,25.3,[21,35],[31,38]],[148481,"Invesco India Focused Fund",6,"2022-12","2024-12",40.6,24.4,[20,22],[7,28]]],"kinds":["Large cap","Large and mid cap","Flexi cap","Multi cap","Mid cap","Small cap","Focused","Value and contra","ELSS tax saver","Dividend yield","Sector and theme","Aggressive hybrid","Balanced advantage","Multi asset"],"avg":[[1,[-595,-60,456,69,-262,-186,-422,490,933,-131,288,-334,336,623,20,933,642,66,390,127,442,425,-162,655,34,-189,-373,333,-66,375,-566,-34,88,-98,7,-509,-781,1042,196,349,225,505,237,-110,86,-574,-158,532,403,353,270,218,-34,555,-96,-108,494,-19,298,232,-428,-298,565,-96,-112,559,259,-750,-378,430,26,-89,-51,714,77,218,-51,-505,-66,485,340,108,79,-26,-499,-2221,1286,-254,666,644,266,-105,324,1071,759,-182,680,59,-6,663,183,185,699,248,111,-352,221,-49,-392,301,-204,-283,-467,901,385,-281,464,296,-314,-252,-158,29,378,341,418,329,-120,212,-266,638,777,139,249,185,266,55,664,428,129,211,-596,48,-140,-279,-665,684,304,231,348,-229,-129,84,391,139,-37,-278,51,-1112,834,-67,202,261,10,-551,62,1233,-276]],[1,[-666,-148,391,47,-307,-231,-354,508,949,22,452,-331,364,742,94,1146,849,15,465,264,450,495,-26,599,71,-74,-310,330,-80,460,-554,-37,105,54,24,-536,-874,1101,272,316,349,520,324,7,188,-552,-183,612,436,409,375,148,14,478,-52,-44,607,104,374,0,-382,-340,616,-265,-311,477,356,-924,-227,334,109,-250,-74,790,-32,206,-50,-612,-52,534,365,120,60,244,-447,-2498,1328,-205,743,581,456,33,163,1167,664,-89,895,119,102,644,385,385,454,316,134,-226,279,-63,-516,396,-112,-420,-455,975,435,-167,337,217,-255,-247,-115,-24,413,431,484,426,108,182,-288,804,659,263,199,105,479,157,773,428,176,210,-551,81,2,-576,-823,762,277,447,413,-236,-168,105,398,83,-69,-325,137,-1079,1069,105,256,190,199,-589,-179,1068,-191]],[1,[-701,-148,402,26,-342,-305,-376,531,939,34,398,-432,363,772,121,1224,783,34,344,234,342,516,-5,535,4,-105,-304,315,-76,452,-582,-25,106,24,-2,-613,-845,1151,219,308,323,563,260,-42,174,-573,-218,600,408,420,339,121,4,499,-54,-67,517,60,336,72,-340,-317,592,-186,-178,521,281,-861,-319,417,67,-151,-45,760,-10,207,-69,-568,-39,561,332,59,80,146,-476,-2318,1261,-185,680,598,346,35,232,1110,720,-150,716,135,94,674,307,328,495,262,102,-261,278,-89,-458,345,-168,-375,-485,945,429,-207,359,226,-272,-257,-115,-2,403,435,430,386,66,202,-236,725,686,205,199,93,421,118,747,422,164,230,-533,58,-40,-526,-774,673,282,382,377,-189,-132,97,375,79,-71,-306,55,-1065,1022,62,290,232,188,-487,-162,1067,-194]],[1,[-678,-153,360,49,-271,-291,-371,534,977,34,471,-380,320,857,145,1301,818,14,432,290,428,464,-5,511,74,-134,-299,340,-94,468,-550,11,88,62,41,-632,-935,1051,295,230,395,422,327,-50,205,-603,-236,563,432,501,392,16,35,446,-52,9,663,147,339,-5,-367,-333,588,-264,-286,467,374,-871,-223,317,98,-200,-146,801,-34,263,-96,-612,-92,479,414,83,48,138,-527,-2458,1368,-216,719,621,394,-25,195,1116,741,-76,1008,101,191,802,320,456,329,387,147,-242,220,-17,-515,442,-118,-424,-433,965,450,-95,333,207,-214,-229,-149,-6,414,472,492,508,199,181,-231,817,634,354,132,28,552,126,783,459,200,213,-505,84,2,-633,-868,731,250,520,386,-170,-165,84,400,39,-83,-357,117,-1027,1180,156,309,183,293,-457,-265,981,-131]],[1,[-727,-178,298,123,-411,-393,-395,711,900,364,644,-414,422,808,229,1420,1074,12,477,526,343,570,242,493,74,28,-282,390,-64,659,-494,-30,56,127,112,-681,-985,1095,338,241,492,528,310,59,280,-711,-269,623,464,471,475,-85,74,423,-44,29,610,225,413,-229,-217,-304,670,-413,-408,417,336,-1086,-141,253,228,-415,-15,801,-209,202,-121,-766,-4,586,353,75,52,558,-366,-2610,1257,-131,858,564,655,280,54,1230,596,-8,1070,174,143,623,534,516,213,378,112,-177,261,-85,-543,390,47,-522,-445,1074,485,-62,162,101,-185,-204,-88,-85,423,564,551,496,340,172,-267,912,567,334,135,34,647,269,888,476,110,231,-552,75,110,-777,-978,784,275,602,484,-203,-156,64,411,63,-100,-360,204,-1022,1248,238,253,169,312,-615,-336,917,-181]],[1,[-894,-336,393,-77,-465,-485,-341,646,1033,426,769,-399,391,1030,443,1631,1182,-21,428,576,292,405,367,312,-21,-62,-154,232,-141,713,-502,17,195,288,127,-798,-1136,1210,424,252,551,516,293,29,461,-733,-217,691,412,613,557,-92,165,317,-98,67,775,353,542,-287,-221,-485,678,-548,-703,292,282,-1179,-152,170,209,-401,-130,940,-237,257,-266,-921,-48,581,278,-12,76,774,-413,-2846,1147,-202,1108,654,1056,408,19,1196,720,28,1110,276,452,914,569,743,-16,494,94,49,415,-93,-703,519,24,-607,-386,893,528,60,121,113,-164,-114,-135,-28,471,591,577,534,396,142,-163,891,446,430,-67,-188,810,62,907,477,198,222,-335,45,8,-908,-1179,776,175,832,434,-135,-289,84,390,-166,-133,-444,157,-925,1559,248,524,103,456,-233,-588,730,-3]],[1,[-740,-195,443,-12,-351,-297,-386,526,917,85,358,-403,352,739,181,1103,782,127,490,180,457,483,-46,598,-49,-136,-237,289,-88,430,-616,-12,172,69,10,-642,-875,1098,346,353,311,591,306,-84,196,-562,-214,584,386,356,354,127,38,567,-26,-76,497,170,332,-5,-399,-295,544,-106,-218,495,285,-917,-313,325,120,-211,-27,822,57,281,-74,-580,-79,578,391,87,72,99,-477,-2318,1348,-206,732,600,317,-94,289,1116,758,-125,802,75,60,641,270,296,574,234,176,-246,206,-60,-455,310,-170,-328,-443,917,412,-222,412,220,-308,-272,-128,-4,384,411,461,379,7,181,-263,749,645,170,200,156,393,54,737,420,219,223,-554,52,-99,-450,-716,658,285,377,357,-196,-165,102,386,83,-47,-289,61,-1107,1038,83,292,244,180,-540,-105,1114,-196]],[0,[287,-625,-156,318,20,-364,-410,-373,585,922,65,435,-424,374,887,168,1369,832,-11,406,262,427,489,-1,505,9,-163,-288,282,-60,495,-589,-67,154,72,23,-618,-967,1210,260,299,381,582,316,-11,239,-566,-196,600,491,406,408,42,-31,532,7,-4,610,76,390,68,-361,-408,648,-298,-301,410,299,-828,-256,241,103,-284,-25,789,-93,184,-160,-687,-132,415,307,94,13,121,-643,-2516,1442,-153,783,674,457,-45,223,1210,696,-5,911,86,85,714,282,331,370,341,147,-340,287,81,-484,373,-58,-361,-462,917,423,-209,482,317,-213,-151,-176,10,390,378,479,525,29,256,-239,837,775,366,207,30,458,133,694,517,146,142,-523,12,-122,-459,-771,640,283,387,339,-200,-210,149,398,100,23,-248,71,-1082,1041,-3,202,157,87,-488,-209,1022,-274]],[0,[264,-641,-81,389,103,-293,-221,-397,508,951,34,396,-381,366,746,48,1120,810,67,443,286,390,457,-13,625,40,-115,-326,339,-78,405,-544,-40,89,26,52,-557,-835,1066,243,309,296,525,264,-34,168,-582,-182,580,398,441,353,152,29,488,-59,-42,550,120,369,51,-373,-322,596,-211,-246,480,300,-846,-322,405,86,-209,-72,770,-13,227,-71,-624,-43,537,377,74,69,114,-473,-2393,1252,-226,757,587,416,1,233,1099,731,-129,793,96,56,662,274,292,491,283,118,-277,237,-9,-464,341,-144,-340,-466,930,402,-216,423,244,-273,-255,-116,-6,366,412,450,371,37,204,-253,765,674,222,211,71,428,94,726,433,148,217,-520,43,-60,-530,-770,716,273,401,354,-211,-177,92,373,78,-67,-334,42,-1069,1002,-26,264,212,95,-524,-123,1119,-219]],[1,[-609,-257,326,25,-449,-399,-338,469,745,138,348,-442,247,834,71,1151,819,-22,405,287,370,391,-64,239,-102,-357,-55,251,-176,376,-523,-38,157,84,-140,-699,-851,1170,204,223,428,550,347,8,268,-472,-236,573,476,372,354,96,75,504,1,-9,617,-34,381,101,-403,-396,545,-204,-370,401,340,-827,-346,156,114,-152,-49,553,32,21,-126,-516,-17,390,320,-38,76,133,-633,-2028,1146,-28,736,677,377,7,129,1027,793,-151,722,214,146,717,429,329,402,338,34,-152,344,-49,-346,382,-87,-306,-466,848,351,-279,481,327,-249,-17,-133,76,304,309,432,469,-19,362,-240,780,863,403,226,4,454,157,620,608,113,150,-601,-42,-178,-314,-789,677,231,328,320,-238,-159,172,405,47,23,-141,54,-1055,936,-3,119,206,54,-452,-186,901,-241]],[1,[-646,-123,395,28,-353,-348,-420,543,935,89,422,-504,317,923,139,1273,738,13,330,215,441,491,21,459,43,-96,-254,261,-107,449,-535,-68,146,9,1,-584,-827,1027,253,254,350,502,250,-86,177,-429,-214,542,434,375,340,27,33,450,-81,11,600,181,355,82,-345,-354,577,-262,-319,435,379,-878,-243,265,104,-164,-64,763,-10,172,-70,-556,-78,484,349,81,43,197,-512,-2178,1304,-119,721,538,471,-74,177,1186,735,-89,866,126,182,668,319,331,389,266,92,-216,211,-61,-431,338,-95,-345,-488,941,403,-185,363,283,-226,-138,-159,55,389,414,506,511,44,210,-244,803,683,337,230,75,423,135,678,506,160,236,-529,46,-58,-504,-848,668,275,451,365,-145,-124,120,366,39,-39,-308,127,-1012,1123,134,236,257,182,-482,-209,908,-134]],[1,[-517,-195,360,85,-251,-217,-317,455,757,37,355,-287,274,439,124,889,679,67,374,204,352,360,-9,465,19,-202,-199,249,-113,359,-407,20,117,6,28,-449,-681,920,198,257,246,426,231,1,140,-333,-173,435,273,291,251,113,31,375,-55,-43,439,67,234,99,-304,-227,402,-132,-165,366,245,-624,-223,311,73,-115,-53,619,-10,214,-106,-401,-19,379,300,84,59,83,-347,-1853,985,-158,573,561,291,-12,239,909,563,-104,608,109,99,523,242,243,426,218,80,-190,192,-32,-327,276,-124,-282,-342,696,343,-166,327,234,-198,-177,-86,25,303,304,349,329,18,144,-192,542,529,193,181,109,314,104,577,365,148,168,-390,48,-40,-334,-585,589,264,302,287,-132,-132,110,298,72,-29,-236,78,-861,785,-6,226,170,81,-396,-90,873,-181]],[1,[-464,-54,297,-73,-172,-148,-253,398,722,-50,319,-302,266,504,70,732,503,63,277,52,287,276,-80,429,31,-64,-178,213,-11,233,-284,-8,78,-26,35,-316,-510,743,139,218,185,371,155,-36,102,-283,-79,335,266,253,181,146,25,351,-14,-49,266,5,182,147,-165,-104,332,-46,-55,274,141,-357,-131,227,46,-36,-17,377,44,147,-86,-199,13,265,222,70,47,49,-204,-1305,863,-133,480,442,152,-13,180,546,373,-57,311,65,29,333,125,158,266,147,60,-100,100,-10,-181,184,-45,-161,-228,526,264,-136,241,189,-141,-98,-48,34,253,244,292,258,16,157,-134,438,475,176,159,82,207,76,390,306,128,120,-309,48,-25,-219,-412,446,211,211,213,-94,-104,77,276,86,-20,-180,47,-650,564,0,179,159,66,-332,-55,768,-145]],[1,[-230,-15,89,71,-140,21,34,199,369,15,93,-80,159,239,126,319,372,58,157,93,173,164,0,299,-10,-78,-58,129,-55,104,-116,36,119,-68,31,-98,-205,417,201,105,223,286,134,17,70,-65,-101,246,127,141,102,68,40,184,14,35,203,38,105,88,-102,-33,172,-36,-118,210,138,-304,-41,88,132,-40,10,323,-2,147,54,-222,86,258,295,48,47,91,-282,-1693,1109,-112,560,768,175,-59,158,574,528,-147,404,48,264,497,156,234,271,182,152,-82,150,13,-184,287,-55,-247,-310,522,261,-115,262,250,-67,-76,-120,129,262,212,266,318,23,86,-59,468,450,173,161,178,315,119,355,237,139,200,-238,-28,-49,-106,-340,456,247,247,238,-37,-19,312,315,170,187,247,2,-744,576,84,-9,139,180,-368,-185,478,-142]]],"idx":[1,[-576,-20,424,127,-228,-165,-471,471,1003,-182,198,-344,302,669,-23,807,549,180,310,16,456,315,-354,627,40,-376,-369,300,-40,215,-653,-16,157,-159,11,-476,-755,1082,146,407,191,440,179,-193,36,-473,-50,456,377,334,135,344,-63,603,-141,-122,558,-101,295,471,-472,-337,607,16,1,616,298,-637,-488,472,-10,-25,-23,777,106,161,-91,-545,-65,408,368,150,93,-169,-635,-2326,1467,-277,757,767,296,-123,369,1141,782,-246,670,115,-38,668,111,42,870,287,41,-385,218,-7,-300,396,-204,-267,-471,887,369,-376,547,415,-350,-245,-196,29,409,284,368,304,-231,197,-277,557,792,0,130,154,123,0,673,396,134,226,-614,-27,-203,-47,-579,628,347,191,334,-278,-122,75,460,191,-29,-306,-52,-1132,746,-173,166,235,-116,-605,194,1346,-334]],"kflow":[["Small cap",36445],["Mid cap",29710],["Flexi cap",24572],["Large and mid cap",21317],["Multi cap",15517],["Sector and theme",5735],["Focused",4316],["Value and contra",3690],["Dividend yield",-391],["Large cap",-4099],["ELSS tax saver",-4560]],"chase":[[49,-15067,491805,-3.1],[53,19921,506382,3.9],[55,42127,605480,7.0],[54,232220,1048462,22.1]],"direct":[1.1,0.6,1.8,114]};
+const $=i=>document.getElementById(i),esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const int=x=>Math.round(Math.abs(x)).toLocaleString('en-IN'),sg=x=>x<0?'−':'+',pc=(x,d=1)=>(x<0?'−':'')+Math.abs(x).toFixed(d)+'%',rs=x=>'₹'+int(x);
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'],ym=i=>MON[i%12]+' '+(2013+Math.floor(i/12)),ymd=t=>MON[+t.slice(5)-1].slice(0,3)+' '+t.slice(0,4);
+const END=167,K=D.kinds,G15=['Financials','Capital goods and construction','Consumer services and retail','Telecom and media','Healthcare','Transport and other services','Metals and mining','Real estate','Autos and parts','Power and utilities','Cement and chemicals','Oil, gas and coal','Consumer staples','IT services','New and unsorted'];
+const low=k=>k=='ELSS tax saver'?'ELSS':k.toLowerCase();
+let F=[],by={},shown=25,st={s:'1',k:-2,q:'',l:0,m:12,r:2};
+
+// one tooltip for every chart
+const tip=$('tip'),hush=()=>tip.style.opacity=0;
+const say=(e,h)=>{tip.innerHTML=h;tip.style.opacity=1;const r=tip.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-r.width-8,e.clientX-r.width/2))+'px';tip.style.top=(e.clientY-r.height-16<8?e.clientY+20:e.clientY-r.height-16)+'px'};
+const hint=(el,f)=>{for(const n of['pointermove','pointerdown'])el.addEventListener(n,e=>{const h=f(e);h?say(e,h):hush()});el.addEventListener('pointerleave',e=>{if(e.pointerType!='touch')hush()})};
+addEventListener('scroll',hush,{passive:true});addEventListener('pointerdown',e=>{if(!e.target.closest('svg'))hush()});
+const box=(s,w,h)=>s.setAttribute('viewBox',`0 0 ${w} ${h}`),nm=(c,t)=>`<button class="nm" data-c="${+c}">${esc(t)}</button>`;
+
+/* Quant's place, year by year */
+function drawHero(){
+  const s=$('hq'),w=s.clientWidth,h=s.clientHeight,y0=w<560?2018:2014,n=2026-y0+1,l=6,r=6,t=26,b=26,cw=(w-l-r)/n,X=y=>l+(y-y0+.5)*cw,Y=p=>t+p*(h-t-b),pts={};
+  D.qp.forEach(([k,a])=>{const m=a.length/2;for(let j=0;j<m;j++){const y=2026-m+1+j;if(a[2*j+1])(pts[y]??=[]).push([k,a[2*j],a[2*j+1]])}});
+  let o=`<rect x="0" y="${t-10}" width="${w}" height="${Y(.25)-t+10}" fill="var(--d)" opacity=".16"/><rect x="0" y="${Y(.75)}" width="${w}" height="${Y(1)-Y(.75)+10}" fill="var(--s)" opacity=".16"/><text class="t" x="2" y="${t-14}">Best quarter of its kind</text><text class="t" x="2" y="${h-2}"></text>`,line=[];
+  for(let y=y0;y<=2026;y++){const p=(pts[y]||[]).map(q=>(q[1]-.5)/q[2]),m=p.reduce((a,b)=>a+b,0)/p.length;line.push([X(y),Y(m),m]);p.forEach(v=>o+=`<circle cx="${X(y)}" cy="${Y(v)}" r="4" fill="var(--ink)" opacity=".28"/>`);o+=`<text class="yr" x="${X(y)}" y="${h-6}" text-anchor="middle" fill="var(--muted)">${cw<40?"'"+String(y).slice(2):y}</text>`}
+  o+=`<path d="M${line.map(p=>p[0]+' '+p[1]).join('L')}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>`+line.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="7.5" fill="${p[2]<.25?'var(--d)':p[2]>.75?'var(--s)':'#A9B9D1'}" stroke="var(--bg)" stroke-width="2"/>`).join('');
+  o+=`<text class="t" x="2" y="${Y(.75)-6}">Worst quarter</text>`;
+  s.innerHTML=o;box(s,w,h);s._at=e=>{const y=Math.max(y0,Math.min(2026,y0+Math.floor((e.clientX-s.getBoundingClientRect().left-l)/cw)));return`<b>${y}${y==2026?' to 24 December':''}</b>`+(pts[y]||[]).map(q=>`${esc(q[0])}: ${q[1]} of ${q[2]}`).join('<br>')}}
+hint($('hq'),e=>$('hq')._at?.(e));
+
+/* money */
+{const m=Math.max(...D.kflow.map(x=>x[1])),lo=Math.min(...D.kflow.map(x=>x[1])),span=(m-lo)*1.6,o=-lo/span*100+7;
+$('kf').innerHTML=D.kflow.map(([k,v])=>{const w=Math.abs(v)/span*100;return`<div class="r"><span>${k}</span><div class="x" style="--o:${o}%;--c:var(--${v<0?'s':'d'})"><i style="left:${v<0?o-w:o}%;width:${w}%"></i><b style="left:calc(${v<0?o:o+w}% + 6px)">${sg(v)}${int(v)}</b></div></div>`}).join('');
+const c=D.chase.map((x,i)=>[['Worst quarter','Third quarter','Second quarter','Best quarter'][i],x[3],x[1]]).reverse(),M=c[0][1]*1.4;
+$('ch').innerHTML=c.map(([k,v,r])=>{const w=Math.abs(v)/M*100,z=12;return`<div class="r"><span>${k}<small>${sg(r)}₹${int(r)} crore</small></span><div class="x" style="--o:${z}%;--c:var(--${v<0?'s':'d'})"><i style="left:${v<0?z-w:z}%;width:${w}%"></i><b style="left:calc(${v<0?z:z+w}% + 6px)">${sg(v)}${Math.abs(v).toFixed(0)}%</b></div></div>`}).join('')}
+
+/* the ten rules */
+function drawRules(){
+  const P=v=>(v-40)/25*100;
+  $('rl').innerHTML=`<div class="ax"><span><i style="left:0">40</i><i style="left:40%">50</i><i style="left:80%">60</i></span></div>`+D.rules.map((r,i)=>`<button data-i="${i}" aria-pressed="${i==st.r}"><span>${r[0]}</span><span>${r[1].toFixed(0)}, <b>${r[2].toFixed(0)}</b></span><span class="tk"><u style="left:${P(Math.min(r[1],r[2]))}%;width:${Math.abs(P(r[1])-P(r[2]))}%"></u><i class="o" style="left:${P(r[1])}%"></i><i class="r" style="left:${P(r[2])}%"></i></span></button>`).join('');drawYears()}
+function drawYears(){
+  const r=D.rules[st.r],v=r[3],win=v.filter(x=>x[1]>0).length,avg=v.reduce((a,x)=>a+x[1],0)/v.length,b=$('ry');
+  if(!b.firstChild)b.innerHTML='<h3></h3><p class="small"></p><svg role="img"></svg>';
+  b.querySelector('h3').textContent=`${r[0]}: ahead in ${win} of ${v.length} years`;b.querySelector('p').textContent=`Points its picks beat or trailed the average of their kind in the 12 months after each month of that year. Average ${sg(avg)}${Math.abs(avg).toFixed(1)}.`;
+  const s=b.querySelector('svg'),w=s.clientWidth,h=150,ys=[];for(let y=2007;y<=2025;y++)ys.push(y);
+  const cw=w/19,m=Math.max(4,...v.map(x=>Math.abs(x[1]))),z=Math.max(0,...v.map(x=>x[1])),q=Math.min(0,...v.map(x=>x[1])),u=(h-54)/(z-q),y0=16+z*u;let o=`<line x1="0" x2="${w}" y1="${y0}" y2="${y0}" stroke="var(--muted)"/>`;
+  ys.forEach((y,i)=>{const p=v.find(x=>x[0]==y),x=i*cw;if(p){const a=Math.abs(p[1])*u;o+=`<rect x="${x+cw*.14}" y="${p[1]<0?y0:y0-a}" width="${cw*.72}" height="${Math.max(1.5,a)}" rx="1.5" fill="var(--${p[1]<0?'s':'d'})"/>`;if(cw>34)o+=`<text class="t" x="${x+cw/2}" y="${p[1]<0?y0+a+13:y0-a-4}" text-anchor="middle">${sg(p[1])}${Math.abs(p[1]).toFixed(1)}</text>`}
+    if(cw>34||y%3==1||y==2025&&0)o+=`<text class="t" x="${x+cw/2}" y="${h-4}" text-anchor="middle">${cw>34?y:"'"+String(y).slice(2)}</text>`});
+  s.innerHTML=o;box(s,w,h);s.setAttribute('aria-label',v.map(x=>`${x[0]}: ${x[1]}`).join(', '));s._at=e=>{const y=2007+Math.max(0,Math.min(18,Math.floor((e.clientX-s.getBoundingClientRect().left)/cw))),p=v.find(x=>x[0]==y);return`<b>${y}</b>${p?`${sg(p[1])}${Math.abs(p[1]).toFixed(1)} points`:'No reading yet: too short a history'}`};
+  if(!s._h){s._h=1;hint(s,e=>s._at(e))}}
+$('rl').onclick=e=>{const b=e.target.closest('button');if(b){st.r=+b.dataset.i;drawRules();$('rl').children[st.r+1].focus({preventScroll:true})}};
+
+/* hundred-fund grids */
+{const Q=[['Any fund','All'],['Strong, close to its peers','Strong + close to peers'],['Strong, own bets','Strong + own bets'],['Weak, own bets','Weak + own bets']],C=['var(--d)','color-mix(in srgb,var(--f) 62%,var(--bg))','var(--line)','var(--s)'];
+$('dk').innerHTML=[['Exceptional: best 5% of its kind, usually 11 points ahead',0],['Beat its kind',1],['Trailed',2],['Terrible: worst 5%',3]].map(([t,i])=>`<span><i class="r" style="--c:${C[i]}"></i>${t}</span>`).join('');
+$('dg').innerHTML=Q.map(([t,k])=>{const o=D.odds[k],a=Math.round(o[3]),z=Math.round(o[4]),b=Math.round(o[2])-a,n=[a,b,100-a-b-z,z];return`<div><h4>${t}</h4><div class="g" role="img" aria-label="${a} exceptional, ${b} more beat their kind, ${z} terrible">${n.map((c,i)=>`<i style="--c:${C[i]}"></i>`.repeat(c)).join('')}</div><p><b>${a}</b> exceptional, <b>${z}</b> terrible<br>${a+b} beat their kind</p></div>`}).join('')}
+
+/* houses that lit up */
+const EP=D.lit.filter(x=>x[5]!=null);
+function drawEp(){
+  const s=$('ep'),w=s.clientWidth,h=s.clientHeight,cw=w/EP.length,z=34,q=-12,u=(h-44)/(z-q),y0=12+z*u;let o=`<line x1="0" x2="${w}" y1="${y0}" y2="${y0}" stroke="var(--muted)"/>`;
+  for(const v of[10,20,30])o+=`<line x1="0" x2="${w}" y1="${y0-v*u}" y2="${y0-v*u}" stroke="var(--line)"/><text class="t" x="0" y="${y0-v*u-4}">+${v}${v==30?' points':''}</text>`;
+  let py=0,lx=-99;const pl=[];const put=(x,y,t)=>{const W=t.length*6.6,q=Math.min(w-W/2-1,Math.max(W/2+1,x));if(pl.some(p=>Math.abs(p[0]-q)<(p[2]+W)/2+3&&Math.abs(p[1]-y)<13))return'';pl.push([q,y,W]);return`<text style="font-size:12.5px" x="${q}" y="${y}" text-anchor="middle">${esc(t)}</text>`};let lb='';[...EP.keys()].sort((i,j)=>Math.abs(EP[j][5])-Math.abs(EP[i][5])).forEach(i=>{const p=EP[i],v=p[5];if(v>=10||v<=-7.5)lb+=put((i+.5)*cw,v<0?y0-v*u+14:y0-v*u-6,p[0].split(' ')[0]+(w>700?' '+p[1].slice(0,4):''))});EP.forEach((p,i)=>{const v=p[5],a=Math.abs(v)*u,x=i*cw;o+=`<rect x="${x+cw*.12}" y="${v<0?y0:y0-a}" width="${cw*.76}" height="${Math.max(1.5,a)}" rx="1.5" fill="var(--${v<0?'s':'d'})"/>`;
+    const y=p[1].slice(0,4);if(y!=py&&x-lx>(w>700?36:28)){o+=`<text class="t" x="${x+cw*.12}" y="${h-4}">${w>700?y:"'"+y.slice(2)}</text>`;lx=x}py=y});
+  s.innerHTML=o+lb;box(s,w,h);s._at=e=>{const p=EP[Math.max(0,Math.min(EP.length-1,Math.floor((e.clientX-s.getBoundingClientRect().left)/cw)))];return`<b>${esc(p[0])}, ${ymd(p[1])}</b>Up to ${p[3]} of ${Math.max(p[3],p[4])} funds lit. Next 12 months: ${sg(p[5])}${Math.abs(p[5]).toFixed(1)} points against their kinds.`}}
+hint($('ep'),e=>$('ep')._at?.(e));
+$('stt').innerHTML='<thead><tr><th>Fund and its two-year run</th><th>A year (its kind)</th><th>Place, year before</th><th>Place, after</th></tr></thead><tbody>'+D.stars.map(x=>`<tr><th>${nm(x[0],x[1])}<small>${ymd(x[3])} to ${ymd(x[4])}</small></th><td>${x[5].toFixed(0)}%<small>(${pc(x[6],0)})</small></td><td>${x[7].join(' of ')}</td><td>${x[8].join(' of ')}</td></tr>`).join('')+'</tbody>';
+{const t=D.tax;$('tx').textContent=`Moving everything into strong funds each December made ${t[1][1]}% a year from 2015 to 2026, and ${t[1][2]}% after paying 12.5% tax on the gains every year. Staying in the average fund and paying once at the end made ${t[0][3].toFixed(1)}%. The first ₹1.25 lakh of gains a year is tax free, so this bites on larger sums. Selling within a year is taxed at 20%.`}
+
+/* map of fund houses */
+const HL={Invesco:1,Quant:1,Axis:1,Taurus:1,'Motilal Oswal':1,Samco:1,Helios:1,WhiteOak:1,'PGIM India':1,Union:1,HDFC:1,SBI:1,'ICICI Prudential':1,'Nippon India':1,Tata:1,'Mirae Asset':1,Kotak:1};
+function drawMap(){
+  const s=$('hm'),w=s.clientWidth,hl=k=>HL[k]&&(w>520||!['Tata','SBI','HDFC','Kotak','Mirae Asset'].includes(k)),h=s.clientHeight,l=8,r=8,t=26,b=30,X=v=>l+v/100*(w-l-r),Y=v=>t+(100-v)/100*(h-t-b),g=D.ghost[0];
+  let o=`<rect x="${X(75)}" y="${t}" width="${w-r-X(75)}" height="${Y(60)-t}" fill="var(--lit)" opacity=".75" rx="8"/><line x1="${X(50)}" x2="${X(50)}" y1="${t}" y2="${h-b}" stroke="var(--line)"/><line x1="${l}" x2="${w-r}" y1="${Y(50)}" y2="${Y(50)}" stroke="var(--line)"/><rect x="${l}" y="${t}" width="${w-l-r}" height="${h-t-b}" fill="none" stroke="var(--line)"/>`;
+  o+=`<text class="t" x="${l}" y="${t-10}">↑ Own bets</text><text class="t" x="${l}" y="${h-10}">← Weak now</text><text class="t" x="${w-r}" y="${h-10}" text-anchor="end">Strong now →</text>`;
+  const pl=[];const lab=(x,y,tx,c,fs)=>{const W=tx.length*6.7;for(const[dx,dy,a]of[[10,4,'start'],[-10,4,'end'],[0,-11,'middle'],[0,20,'middle'],[10,-8,'start'],[-10,-8,'end'],[10,16,'start'],[-10,16,'end']]){const x0=a=='start'?x+dx:a=='end'?x+dx-W:x+dx-W/2,y0=y+dy-11;if(x0<2||x0+W>w-2||pl.some(p=>x0<p[2]&&x0+W>p[0]&&y0<p[3]&&y0+14>p[1]))continue;pl.push([x0,y0,x0+W,y0+14]);return`<text style="font-size:13px;font-weight:${c}" x="${x+dx}" y="${y+dy}" text-anchor="${a}">${esc(tx)}</text>`}return''};
+  D.house.forEach(q=>pl.push([X(q[1])-6,Y(q[2])-6,X(q[1])+6,Y(q[2])+6]));pl.push([X(g[1])-8,Y(g[2])-8,X(g[1])+8,Y(g[2])+8]);
+  D.house.forEach((q,i)=>{const big=q[0]=='Invesco'||q[0]=='Quant';o+=`<circle data-i="${i}" cx="${X(q[1])}" cy="${Y(q[2])}" r="${big?8:5.5}" fill="${q[0]=='Quant'?'var(--s)':q[0]=='Invesco'?'var(--i)':'var(--f)'}" ${hl(q[0])?'':'opacity=".5"'}/>`});
+  o+=`<circle data-g="1" cx="${X(g[1])}" cy="${Y(g[2])}" r="8" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+  let L=`<text style="font-size:13px;font-weight:600" x="${w-r}" y="${t-9}" text-anchor="end">Quant, June 2020</text>`;for(const k of['Invesco','Quant'])D.house.forEach(q=>{if(q[0]==k)L+=lab(X(q[1]),Y(q[2]),k=='Quant'?'Quant today':'Invesco today',600)});
+  D.house.forEach(q=>{if(hl(q[0])&&q[0]!='Invesco'&&q[0]!='Quant')L+=lab(X(q[1]),Y(q[2]),q[0]=='ICICI Prudential'?'ICICI Pru':q[0],400)});
+  s.innerHTML=o+L;box(s,w,h);
+  s._at=e=>{const R=s.getBoundingClientRect(),x=e.clientX-R.left,y=e.clientY-R.top;let m=26,z=null;[...D.house,g].forEach(q=>{const d=Math.hypot(X(q[1])-x,Y(q[2])-y);if(d<m){m=d;z=q}});return z&&`<b>${esc(z[0])}</b>${z[3]} funds. Strength ${z[1]} of 100, own bets ${z[2]} of 100.<br>${z[5]} strong, ${z[6]} weak, ${z[4]} with all three signs.`}}
+hint($('hm'),e=>$('hm')._at?.(e));
+
+/* Quant Small Cap against the average */
+function drawQ(){
+  const s=$('qg'),w=s.clientWidth,h=s.clientHeight,l=26,r=8,t=14,b=24,n=D.q.r.length,g=a=>a.reduce((o,v)=>(o.push(o[o.length-1]*(1+v/1e4)),o),[1]),A=g(D.q.r),B=g(D.q.a),m=Math.max(...A,...B)*1.05,X=i=>l+i/n*(w-l-r),Y=v=>h-b-v/m*(h-t-b);let o='';
+  D.q.lit.forEach((v,i)=>{if(v>=3)o+=`<rect x="${X(i+1)-(w-l-r)/n/2}" y="${t}" width="${(w-l-r)/n+.6}" height="${h-t-b}" fill="var(--lit)"/>`});
+  for(let v=0;v<m;v+=2)o+=`<line x1="${l}" x2="${w-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="t" x="0" y="${Y(v)+4}">${v?'₹'+v+'L':'0'}</text>`;
+  for(let y=2019;y<=2026;y++)o+=`<text class="t" x="${X((y-2019)*12+6)}" y="${h-5}" text-anchor="middle">${w<520?"'"+String(y).slice(2):y}</text>`;
+  const pa=a=>'M'+a.map((v,i)=>X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('L');o+=`<path d="${pa(B)}" fill="none" stroke="var(--muted)" stroke-width="2.5"/><path d="${pa(A)}" fill="none" stroke="var(--f)" stroke-width="3" stroke-linejoin="round"/><g id="qx"></g>`;
+  s.innerHTML=o;box(s,w,h);s._at=e=>{const i=Math.max(0,Math.min(n,Math.round((e.clientX-s.getBoundingClientRect().left-l)/(w-l-r)*n)));$('qx').innerHTML=`<line x1="${X(i)}" x2="${X(i)}" y1="${t}" y2="${h-b}" stroke="var(--ink)" stroke-dasharray="3 3"/>`;return`<b>${i?'End of '+ym(71+i):'Start, end of December 2018'}</b>Quant Small Cap ₹${A[i].toFixed(2)} lakh<br>Average small-cap fund ₹${B[i].toFixed(2)} lakh${i?`<br>${D.q.lit[i-1]} Quant funds with all three signs`:''}`}}
+hint($('qg'),e=>$('qg')._at?.(e));
+
+/* funds: returns, places, lists */
+const grow=(x,m)=>{const r=x.r;if(r.length<m)return null;let v=1;for(let i=r.length-m;i<r.length;i++)v*=1+r[i]/1e4;return(m>12?v**(12/m):v)*100-100};
+const kavg=(k,m)=>{const a=D.avg[k][1];let v=1;for(let i=a.length-m;i<a.length;i++)v*=1+a[i]/1e4;return(m>12?v**(12/m):v)*100-100};
+const LS=[['Big swings',x=>x.s&&x.s[0]>75&&x.s[1]>75,'Strong now, with a portfolio unlike their peers. This is the type Quant was in 2020. From 2014 to 2025, 57 in 100 beat their kind over the next year, 12 had an exceptional year and 7 a terrible one. A fund comes off when its place over 3, 6 and 12 months leaves the best quarter.'],['Steady',x=>x.s&&x.s[0]>75&&x.s[1]!=null&&x.s[1]<=50,'Strong now, and close to their peers. The most dependable rule in the test: ahead in 16 of 19 years, with half the usual chance of a terrible year. Expect few fireworks. A fund comes off when it leaves the best quarter.'],['Weak, own bets',x=>x.s&&x.s[0]<25&&x.s[1]>75,'The warning list. These funds stray from their peers and the bets are losing. From 2014 to 2025, 11 in 100 went on to a terrible year, more than twice the usual rate.']];
+const lit=x=>[x.s&&x.s[0]>75,x.s&&x.s[1]>75,x.s&&x.s[2]>75],dotz=x=>`<span class="sig" role="img" aria-label="${['Strong now','Own bets','Sister funds strong'].map((t,i)=>t+': '+(lit(x)[i]?'yes':'no')).join(', ')}">${lit(x).map(v=>`<i class="${v?'on':''}"></i>`).join('')}</span>`;
+const pct=v=>v==null?'':`<span class="${v<0?'dn':''}">${pc(v)}</span>`;
+function setup(){
+  F.forEach(x=>{by[x.c]=x;x.g={1:grow(x,12),3:grow(x,36),5:grow(x,60)};x.p={}});
+  K.forEach((_,k)=>[1,3,5].forEach(m=>{const l=F.filter(x=>x.k==k&&x.g[m]!=null).sort((a,b)=>b.g[m]-a.g[m]);l.forEach((x,i)=>x.p[m]=[i+1,l.length])}));
+  $('kd').innerHTML='<option value="-2">All but sector funds</option><option value="-1">All kinds</option>'+K.map((k,i)=>`<option value="${i}">${k}</option>`).join('');
+  const m=F.filter(x=>x.m!=null&&x.k<10).sort((a,b)=>b.m-a.m),row=x=>`<li><span>${nm(x.c,x.n)}<small>${K[x.k]}, now ${rs(x.a)}</small></span><span>${sg(x.m)}${int(x.m)}</span></li>`;
+  $('g1').innerHTML=m.slice(0,8).map(row).join('');$('g2').innerHTML=m.slice(-8).reverse().map(row).join('');
+  $('ls').innerHTML=LS.map((l,i)=>`<button data-l="${i}">${l[0]} (${F.filter(x=>l[1](x)&&!(x.a<100)).length})</button>`).join('');list();study()}
+function list(){
+  const q=st.q.toLowerCase().split(/\s+/).filter(Boolean),v=x=>st.s=='a'||st.s=='m'?x[st.s]:x.g[st.s],l=F.filter(x=>(st.k==-1||(st.k<0?x.k!=10||q.length:x.k==st.k))&&q.every(w=>(x.n+' '+x.h).toLowerCase().includes(w))).sort((a,b)=>(v(b)??-1e9)-(v(a)??-1e9));
+  $('fl').innerHTML=l.slice(0,shown).map(x=>`<tr><th>${nm(x.c,x.n)}<small>${K[x.k]}${st.s=='a'&&x.a?`, ${rs(x.a)} crore`:''}${st.s=='m'&&x.m!=null?`, ${sg(x.m)}${rs(x.m)} crore new`:''}</small></th>${[1,3,5].map(m=>`<td>${x.g[m]==null?'':pct(x.g[m])+`<small>${x.p[m][0]} of ${x.p[m][1]}</small>`}</td>`).join('')}<td class="wide">${x.a?int(x.a):''}</td><td class="wide">${x.m!=null?sg(x.m)+int(x.m):''}</td></tr>`).join('');
+  $('fc').textContent=l.length?`Showing ${Math.min(shown,l.length)} of ${l.length}. 1 year runs from 31 December 2025.`:'No fund matches. Try a shorter word, such as the fund house.';$('fm').hidden=shown>=l.length;
+  for(const b of $('so').children)b.setAttribute('aria-pressed',b.dataset.s==st.s)}
+function study(){
+  const l=LS[st.l],a=F.filter(x=>l[1](x)&&!(x.a<100)).sort((x,y)=>st.l==2?x.s[0]-y.s[0]:lit(y).filter(Boolean).length-lit(x).filter(Boolean).length||y.s[0]-x.s[0]),n=st.all?a.length:10;
+  for(const b of $('ls').children)b.setAttribute('aria-pressed',b.dataset.l==st.l);$('lt').textContent=l[2];
+  $('ll').innerHTML=a.slice(0,n).map(x=>`<tr><th>${nm(x.c,x.n)}<small>${K[x.k]}${x.a?`, ${rs(x.a)} crore`:''}</small></th><td>${dotz(x)}</td><td>${pct(x.g[1])}${x.p[1]?`<small>${x.p[1][0]} of ${x.p[1][1]}</small>`:''}</td><td>${pct(kavg(x.k,12))}</td></tr>`).join('');
+  $('lm').hidden=a.length<=10;$('lm').textContent=st.all?'Show the first 10':`Show all ${a.length}`}
+$('so').onclick=e=>{const b=e.target.closest('button');if(b){st.s=b.dataset.s;shown=25;list()}};
+$('q').oninput=e=>{st.q=e.target.value;shown=25;list()};$('kd').onchange=e=>{st.k=+e.target.value;shown=25;list()};$('fm').onclick=()=>{shown+=25;list()};
+$('ls').onclick=e=>{const b=e.target.closest('button');if(b){st.l=+b.dataset.l;st.all=0;study()}};$('lm').onclick=()=>{st.all=!st.all;study()};
+
+/* one fund's record */
+const card=$('card');let cur;
+function open(c){
+  const x=by[c];if(!x)return;cur=x;st.m=x.r.length>=60?60:x.r.length>=36?36:x.r.length>=12?12:x.r.length;
+  const y=[],n=(x.y||[]).length/2;for(let j=0;j<n;j++)if(x.y[2*j+1])y.push([2026-n+1+j,x.y[2*j],x.y[2*j+1]]);
+  const T=x.w&&x.w.reduce((a,b)=>a+b,0),on=lit(x),L=x.s?LS.findIndex(l=>l[1](x)):-1,s=x.s||[];
+  card.innerHTML=`<div class="top2"><b>${esc(x.n)}</b><button data-shut aria-label="Close">×</button></div><p class="small">${K[x.k]}, ${esc(x.h)}. ${x.a?`Size ${rs(x.a)} crore${x.b?`, ${rs(x.b)} crore a year ago`:''}.`:''}${x.m!=null?` New money in the year: about ${sg(x.m)}${rs(x.m)} crore.`:''}${x.d!=null?` ${x.d}% of it is in direct plans.`:''}</p>
+  <div class="seg" id="cs" role="group" aria-label="Period">${[[12,'1 year'],[36,'3 years'],[60,'5 years'],[120,'10 years'],[x.r.length,'All']].filter(([m],i)=>i==4?x.r.length!=12&&x.r.length!=36&&x.r.length!=60&&x.r.length!=120:x.r.length>=m).map(([m,t])=>`<button data-m="${m}">${t}</button>`).join('')}</div>
+  <p class="key"><span><i style="--c:var(--f)"></i>This fund</span><span><i style="--c:var(--muted)"></i>Average ${low(K[x.k])} fund</span><span><i style="--c:var(--i)"></i>Nifty 50 index fund</span></p><svg id="cg" role="img"></svg><p id="ct"></p>
+  ${y.length?`<h4>Place in its kind, year by year</h4><p class="small">Counts funds that have since closed.</p><div class="yrs">${y.map(([a,p,t])=>{const v=(p-.5)/t,d=v<.25,z=v>.75;return`<div style="--c:${d?'var(--d)':z?'var(--s)':'var(--z)'};--k:${d||z?'#fff':'var(--ink)'}">${a}<b>${p} of ${t}</b></div>`}).join('')}</div>`:''}
+  ${x.s?`<h4>Signs on 24 December 2026${L>=0?`: ${LS[L][0].toLowerCase()} list`:''}</h4><div class="sn"><i class="${on[0]?'on':''}"></i><span>${on[0]?'Strong now':s[0]<25?'Weak now':'Not among the strongest'}. Ahead of ${s[0]} in 100 of its kind over 3, 6 and 12 months together${s[3]!=null?` (${s[3]}, ${s[4]} and ${s[5]} taken one by one)`:''}.</span>${s[1]!=null?`<i class="${on[1]?'on':''}"></i><span>${on[1]?'Own bets':s[1]<=50?'Close to its peers':'Some bets of its own'}. Strays from the average more than ${s[1]} in 100 do.</span>`:''}${s[2]!=null?`<i class="${on[2]?'on':''}"></i><span>${on[2]?'Sister funds strong':'Sister funds not strong'}. Together they are ahead of ${s[2]} in 100.</span>`:''}</div>`:x.k>9?'<p class="small">The signs were tested on ten kinds of share funds. This kind was not part of the test.</p>':'<p class="small">Too young for the signs: they need 12 months of prices.</p>'}
+  ${T?`<h4>What it holds, 30 September 2026</h4>${x.w.map((v,i)=>[G15[i],v/T*100]).sort((a,b)=>b[1]-a[1]).filter(v=>v[1]>=1).slice(0,6).map(([t,v])=>`<div class="hb"><span>${t}</span><i style="width:${Math.max(1,v)}%"></i><span>${v.toFixed(0)}%</span></div>`).join('')}<p class="small">Largest: ${x.t.map(q=>`${esc(q[0])} ${rs(q[1])} crore`).join(', ')}.</p>`:''}`;
+  if(!card.matches(':popover-open'))card.showPopover();card.scrollTop=0;drawCard()}
+function drawCard(){
+  const x=cur,s=$('cg');if(!x||!s)return;const m=st.m,cut=(f,a)=>{const e=a.slice(Math.max(0,a.length-m));return e.length<m?null:e.reduce((o,v)=>(o.push(o[o.length-1]*(1+v/1e4)),o),[1])},A=cut(0,x.r),B=cut(0,D.avg[x.k][1]),C=cut(0,D.idx[1]),w=s.clientWidth,h=s.clientHeight,l=34,r=6,t=10,b=22,all=[A,B,C].filter(Boolean).flat(),hi=Math.max(...all)*1.04,lo=Math.min(...all)*.96,X=i=>l+i/m*(w-l-r),Y=v=>h-b-(v-lo)/(hi-lo)*(h-t-b);
+  const step=[.05,.1,.2,.25,.5,1,2,5,10].find(q=>(hi-lo)/q<=5);let o='';for(let v=Math.ceil(lo/step)*step;v<hi;v+=step)o+=`<line x1="${l}" x2="${w-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="t" x="0" y="${Y(v)+4}">₹${+v.toFixed(2)}L</text>`;
+  const e0=END-m+1,yrs=[];for(let i=0;i<m;i++)if((e0+i)%12==0)yrs.push(i);yrs.forEach((i,j)=>{if(yrs.length<8||j%2==0)o+=`<text class="t" x="${Math.min(w-30,X(i)+2)}" y="${h-4}">${2013+(e0+i)/12}</text>`});
+  const pa=a=>'M'+a.map((v,i)=>X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('L');if(C)o+=`<path d="${pa(C)}" fill="none" stroke="var(--i)" stroke-width="2"/>`;if(B)o+=`<path d="${pa(B)}" fill="none" stroke="var(--muted)" stroke-width="2.5"/>`;o+=`<path d="${pa(A)}" fill="none" stroke="var(--f)" stroke-width="3" stroke-linejoin="round"/><g id="cx"></g>`;s.innerHTML=o;box(s,w,h);
+  const L=v=>`₹${v.toFixed(2)} lakh`,sip=x.r.slice(-m).reduce((a,v)=>(a+5000)*(1+v/1e4),0);
+  $('ct').textContent=`₹1 lakh put in at the end of ${ym(e0-1)} is ${L(A[m])} now. The average ${low(K[x.k])} fund made it ${B?L(B[m]):'unknown'}, a Nifty 50 index fund ${C?L(C[m]):'unknown'}. A SIP of ₹5,000 a month put in ${rs(5000*m)} and is worth ${rs(sip)}.`;
+  for(const q of $('cs').children)q.setAttribute('aria-pressed',+q.dataset.m==m);s.setAttribute('aria-label',$('ct').textContent);
+  s._at=e=>{const i=Math.max(0,Math.min(m,Math.round((e.clientX-s.getBoundingClientRect().left-l)/(w-l-r)*m)));$('cx').innerHTML=`<line x1="${X(i)}" x2="${X(i)}" y1="${t}" y2="${h-b}" stroke="var(--ink)" stroke-dasharray="3 3"/>`;return`<b>End of ${ym(e0-1+i)}</b>This fund ${L(A[i])}${B?`<br>Its kind ${L(B[i])}`:''}${C?`<br>Nifty 50 ${L(C[i])}`:''}`};if(!s._h){s._h=1;hint(s,e=>s._at(e))}}
+card.addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m){st.m=+m.dataset.m;drawCard()}if(e.target.closest('[data-shut]'))card.hidePopover()});
+document.addEventListener('click',e=>{const b=e.target.closest('.nm');if(b)open(+b.dataset.c)});
+
+const draw=()=>{drawHero();drawYears();drawEp();drawMap();drawQ();if(card.matches(':popover-open'))drawCard()};
+drawRules();draw();let W=innerWidth;const ro=new ResizeObserver(()=>{if(innerWidth!=W||!ro.x){W=innerWidth;ro.x=1;draw()}});ro.observe(document.body);document.fonts?.ready.then(draw);
+fetch('funds.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{F=j;setup()}).catch(()=>{$('fc').textContent='The fund list did not load. Reload the page to try again.';$('fm').hidden=true});
+}
+</script>
+</body>
+</html>
