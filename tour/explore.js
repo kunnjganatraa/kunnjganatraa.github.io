@@ -21,6 +21,7 @@ function route(){var id=decodeURIComponent(location.hash.slice(1)),t=id&&documen
     t.scrollIntoView()}else if(t&&t.closest('[role=tabpanel][hidden]')){tabFor(t);t.scrollIntoView({block:'center'})}}
 function tabFor(e){var p=e.closest('[role=tabpanel]');if(p&&p.hidden){var b=$('[aria-controls="'+p.id+'"]');if(b)b.click()}}
 addEventListener('hashchange',route);
+addEventListener('message',function(e){var d=e.data,f=cur&&$('.dframe iframe',cur);if(!d||!d.kg||!f||e.source!==f.contentWindow)return;if(d.kg==='open'){var s=document.getElementById(String(d.id));if(s&&s.hasAttribute('data-desk'))location.hash='#'+s.id}else if(d.kg==='align'){var b=$('.l2-bar',cur);scrollTo(0,f.getBoundingClientRect().top+scrollY-(nav?nav.offsetHeight:64)-b.offsetHeight)}});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-open],[data-back],[data-tour]');if(!b)return;
   if(b.hasAttribute('data-open')){var s=$('section.l2[data-key="'+b.getAttribute('data-open')+'"]');if(s)location.hash='#'+s.id}
   else if(b.hasAttribute('data-back'))location.hash=layerOf(b).getAttribute('data-back')||'#why';

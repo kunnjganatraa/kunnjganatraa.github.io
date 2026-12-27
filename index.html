@@ -1037,7 +1037,7 @@ a.copy{text-decoration:none;font-size:.75rem}
     var io = new IntersectionObserver(function(entries){
       entries.forEach(function(en){ if (en.isIntersecting) links.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id); }); });
     }, {rootMargin: '-45% 0px -50% 0px'});
-    ['about','why','experience','blue-dart','research','leadership'].forEach(function(id){ var el = document.getElementById(id); if (el) io.observe(el); });
+    ['about','why','desks','experience','leadership'].forEach(function(id){ var el = document.getElementById(id); if (el) io.observe(el); });
   }
 
   document.querySelectorAll('[data-copy]').forEach(function(b){
